@@ -22,7 +22,7 @@
         <item name="android:navigationBarColor">@color/keyboard</item>
         <item name="android:windowBackground">@color/keyboard</item>
     </style>
-    <!-- The emoji picker's colours in Tdy's flat keyboard look: Harbor dawn's accent for the chosen category, quiet icons and labels. -->
+    <!-- The emoji picker's colours in Tdy's flat keyboard look: the monochrome accent for the chosen category, quiet icons and labels. -->
     <style name="HexEmoji" parent="HexIme">
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorControlNormal">@color/quiet</item>

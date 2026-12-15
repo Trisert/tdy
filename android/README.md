@@ -11,9 +11,7 @@ the shared keyboard, languages, Whisper/Parakeet engines, privacy and tests.
   keyboard, settings, diagnostics, notifications, feedback, signature, words metadata).
   Internal package `ly.anoma.hex`, class names (`HexKeyboard`, `HexSettings`, `HexTheme`),
   styles and the `hex-words` format/MIME keep Hex's names for merge compatibility.
-- **Minimal palette** close to Hex: neutral light/dark surfaces (`page`, `sheet`, `key`,
-  `modifier`, `rule`) with Harbor dawn night ink `#0F1A30`, light inverted actions in dark
-  mode, and a restrained rose `accent_text` (`#8C5D60` light / `#D9AB9E` dark).
+- **Black & white palette** (Hex's neutral light/dark surfaces): white/grey pages and keys, black ink and actions in light mode, near-black pages with white ink/actions in dark mode; no colored accents (Harbor key theme removed).
 - **T + swoosh adaptive icon**: white rounded T with a three-bar waveform stem on a
   flat `#0F1A30` background (`tdy_launcher_foreground.xml`, `tdy_launcher_mono.xml`,
   `ic_launcher_background.xml`); `tdy_mark.xml`/`tdy_mark_mono.xml` use the same mark in

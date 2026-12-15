@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 internal class DotScopeView(context: Context) : View(context) {
     private val levels = FloatArray(66)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    /** Harbor dawn's accent: the recording waveform carries the accent in both themes. */
+    /** Monochrome accent: the recording waveform carries the accent in both themes. */
     private val accent = context.getColor(R.color.accent_text)
     private var tick = 0
     fun clear() { tick = 0; levels.fill(0f); invalidate() }

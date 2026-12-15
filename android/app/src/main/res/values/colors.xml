@@ -1,18 +1,18 @@
 <resources>
     <bool name="light_bars">true</bool>
-    <!-- Tdy minimal: Hex's neutral light surfaces with Harbor dawn night ink and a restrained rose accent_text. -->
+    <!-- Tdy monochrome: Hex's neutral light surfaces with black ink and black/white actions. -->
     <color name="page">#FAFBFC</color>
     <color name="sheet">#F0F2F5</color>
-    <color name="ink">#0F1A30</color>
+    <color name="ink">#191C20</color>
     <color name="quiet">#575E68</color>
     <color name="rule">#D9DDE2</color>
     <color name="keyboard">#E5E8EC</color>
     <color name="key">#FFFFFF</color>
     <color name="modifier">#CED3DA</color>
-    <color name="emoji_pressed">#330F1A30</color>
+    <color name="emoji_pressed">#33191C20</color>
     <color name="pressed">#B7BDC6</color>
-    <color name="accent">#0F1A30</color>
-    <color name="accent_text">#8C5D60</color>
-    <color name="on_accent">#FAFBFC</color>
-    <color name="launcher_background">#0F1A30</color>
+    <color name="accent">#191C20</color>
+    <color name="accent_text">#191C20</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="launcher_background">#000000</color>
 </resources>

@@ -32,12 +32,7 @@ internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColor
         actionPressedFill = 0x9A3412)),
     Burgundy("burgundy", R.string.key_color_burgundy, KeyColorSet(keyFill = 0x6F303C, keyPressedFill = 0x8B4955,
         functionHeldFill = 0x9B5763, bubbleFill = 0x7C3B47, accentSelectFill = 0x9B5763, actionFill = 0xBC4059,
-        actionPressedFill = 0x9E354A)),
-    /** Harbor dawn: slate keys from the palette's 25% stop, a deep rose action key so its white symbol keeps 5:1,
-     * and the pressed and held states stepping lighter from the same slate. */
-    Harbor("harbor", R.string.key_color_harbor, KeyColorSet(keyFill = 0x263953, keyPressedFill = 0x3B5170,
-        functionHeldFill = 0x4A5E7C, bubbleFill = 0x1C2D48, accentSelectFill = 0x46607F, actionFill = 0x8E5D61,
-        actionPressedFill = 0x784A4E));
+        actionPressedFill = 0x9E354A));
 
     companion object {
         fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Automatic
