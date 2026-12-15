@@ -123,14 +123,19 @@ class MainActivity : ComponentActivity() {
                 BackHandler(page == 2) { go(1) }
                 BackHandler(page == 1 && setup.ready) { go(3) }
                 val model = ModelStore.small.state.collectAsState().value
+                val language = remember(LocalConfiguration.current) { speech.phoneLanguage }
+                // Tdy: setup downloads Cohere Transcribe 2.0 Nano on Italian phones; Hex's Whisper small elsewhere.
+                val setupStore = if (language.spoken == DictationLanguage.Italian) ModelStore.cohere else ModelStore.small
+                val setupModel = setupStore.state.collectAsState().value
                 if (page == 3) HexSettings(setup, speech, typing, model, ::modelRowAction,
                     phase, transcript, notice, ::dictate, { capture.cancel(sound = true) }, { transcript = "" }, { go(it) },
                     { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
                     startPage = startPage)
                 else SetupScreen(page, setup, ::go, ::askForMic,
                     enable = { enabling = true; startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) },
-                    choose = { imm.showInputMethodPicker() }, model = model, download = ::downloadModel, rowAction = ::modelRowAction,
-                    language = remember(LocalConfiguration.current) { speech.phoneLanguage })
+                    choose = { imm.showInputMethodPicker() }, model = setupModel, megabytes = setupStore.megabytes,
+                    cohereModel = setupStore === ModelStore.cohere, download = ::downloadModel, rowAction = ::modelRowAction,
+                    language = language)
             }
         }
     }
@@ -144,12 +149,14 @@ class MainActivity : ComponentActivity() {
             SpeechPhase.Transcribing -> Unit
         }
     }
+    private fun setupStore() = if (speech.phoneLanguage.spoken == DictationLanguage.Italian) ModelStore.cohere else ModelStore.small
     /** The speech model's download, from setup's first tap: it waits for Wi-Fi on mobile data (ModelStore). */
-    private fun downloadModel() = ModelStore.small.download(this)
+    private fun downloadModel() = setupStore().download(this)
     /** The speech model row's action: Download or Try again, or, while it waits for Wi-Fi, the download on mobile data. */
     private fun modelRowAction() {
-        if (ModelStore.small.state.value == ModelStore.State.WaitingForWifi) ModelStore.small.useMobileData(this)
-        else ModelStore.small.download(this)
+        val store = setupStore()
+        if (store.state.value == ModelStore.State.WaitingForWifi) store.useMobileData(this)
+        else store.download(this)
     }
     private fun go(target: Int) {
         val next = target.coerceIn(1, 3)
@@ -212,7 +219,7 @@ internal fun HexTheme(content: @Composable () -> Unit) {
 
 @Composable
 private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> Unit, enable: () -> Unit, choose: () -> Unit,
-                        model: ModelStore.State, download: () -> Unit, rowAction: () -> Unit,
+                        model: ModelStore.State, megabytes: Int, cohereModel: Boolean, download: () -> Unit, rowAction: () -> Unit,
                         language: PhoneLanguage) {
     val colors = MaterialTheme.colorScheme
     var text by remember(page) { mutableStateOf("") }
@@ -230,7 +237,7 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
                     }
                 }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    if (page == 2) Practice(text, { text = it }, setup, choose, model)
+                    if (page == 2) Practice(text, { text = it }, setup, choose, model, megabytes)
                     else {
                         // Moves on by itself once the last step is done here, as iPhone Tdy's setup does
                         // (not when Back returns to a page that was already done).
@@ -255,7 +262,7 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
                                 else -> R.string.setup_keyboard_off
                             }), setup.chosen)
                             HorizontalDivider(color = colors.outline)
-                            ModelRow(model, rowAction)
+                            ModelRow(model, megabytes, cohereModel, rowAction)
                             HorizontalDivider(color = colors.outline)
                             SetupRow(stringResource(R.string.setup_language), languageNote(language), false)
                         }
@@ -295,7 +302,7 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
 /** The try page: a field with Tdy's keyboard up. A first dictation is confirmed, and when the smaller built-in model
  * wrote it (the download still running), that is said too, so its result isn't taken for Tdy's own. */
 @Composable
-private fun Practice(text: String, change: (String) -> Unit, setup: Setup, choose: () -> Unit, model: ModelStore.State) {
+private fun Practice(text: String, change: (String) -> Unit, setup: Setup, choose: () -> Unit, model: ModelStore.State, megabytes: Int) {
     val keyboard = LocalSoftwareKeyboardController.current
     Spacer(Modifier.height(16.dp))
     Heading(stringResource(R.string.setup_try_title))
@@ -331,7 +338,7 @@ private fun Practice(text: String, change: (String) -> Unit, setup: Setup, choos
         }
         builtIn == false -> null
         model is ModelStore.State.Loading -> stringResource(R.string.setup_try_model_loading, model.percent)
-        model is ModelStore.State.Retry || model == ModelStore.State.WaitingForWifi -> modelStatus(model)
+        model is ModelStore.State.Retry || model == ModelStore.State.WaitingForWifi -> modelStatus(model, megabytes)
         else -> null
     }
     if (builtIn != null) {
@@ -388,7 +395,7 @@ private fun SetupRow(title: String, note: String, ready: Boolean) {
 }
 
 /** The speech model's state in a few words, the same in setup and in Dictation. */
-@Composable internal fun modelStatus(state: ModelStore.State) = when (state) {
+@Composable internal fun modelStatus(state: ModelStore.State, megabytes: Int) = when (state) {
     ModelStore.State.Ready -> stringResource(R.string.model_ready)
     ModelStore.State.Available -> stringResource(R.string.model_available)
     is ModelStore.State.Retry -> stringResource(when (state.problem) {
@@ -396,8 +403,8 @@ private fun SetupRow(title: String, note: String, ready: Boolean) {
         ModelStore.Problem.Space -> R.string.model_no_space
         ModelStore.Problem.Server -> R.string.model_stopped
     })
-    is ModelStore.State.Loading -> stringResource(R.string.model_loading, state.percent)
-    ModelStore.State.WaitingForWifi -> stringResource(R.string.model_waiting_wifi)
+    is ModelStore.State.Loading -> stringResource(R.string.model_loading, megabytes, state.percent)
+    ModelStore.State.WaitingForWifi -> stringResource(R.string.model_waiting_wifi, megabytes)
 }
 internal fun modelAction(state: ModelStore.State) = when (state) {
     ModelStore.State.Available -> R.string.model_download
@@ -406,12 +413,14 @@ internal fun modelAction(state: ModelStore.State) = when (state) {
     else -> null
 }
 
-@Composable private fun ModelRow(state: ModelStore.State, download: () -> Unit) {
+@Composable private fun ModelRow(state: ModelStore.State, megabytes: Int, cohereModel: Boolean, download: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 54.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.model_title), fontWeight = FontWeight.Medium)
-                Text(if (state == ModelStore.State.Available) stringResource(R.string.setup_model_size) else modelStatus(state),
+                Text(stringResource(if (cohereModel) R.string.cohere_model_title else R.string.model_title), fontWeight = FontWeight.Medium)
+                Text(if (state == ModelStore.State.Available)
+                    stringResource(if (cohereModel) R.string.cohere_model_size else R.string.setup_model_size, megabytes)
+                    else modelStatus(state, megabytes),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             // Setup's first tap starts the download; the row keeps Try again and, waiting for Wi-Fi, Use mobile data.

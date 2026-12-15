@@ -3,8 +3,9 @@
 **Tdy** is an offline Android keyboard (IME) with on-device dictation. It is a fork of
 [Hex](https://github.com/anomalyco/hex) by Anomaly (MIT License, Copyright (c) 2026
 Christopher Langton): Tdy keeps Hex's Android keyboard, languages, UI and on-device
-Whisper/Parakeet engines, renames the app to Tdy, applies the **Harbor dawn** palette and
-a Penrose-triangle icon, and adds Italian dictation on **Cohere Transcribe 2.0 Nano**
+Whisper/Parakeet engines, renames the app to Tdy, applies a minimal Hex-style neutral theme with Harbor dawn
+night ink and a minimal white **T + voice-wave** icon on flat `#0F1A30`, and adds Italian
+dictation on **Cohere Transcribe 2.0 Nano**
 (run locally through CrispASR/ggml, no network at dictation time).
 
 Hex is the upstream project and remains fully credited: its original code, design and
@@ -19,10 +20,10 @@ full upstream Android specification in `android/README.hex.md`.
   when missing or unavailable. Added under `android/app/src/main/java/ly/anoma/hex/speech/`
   (`CrispEngine.kt`, `SpeechRouting.kt`, `Whisper.kt`, `ModelStore.kt`) and
   `android/app/src/main/cpp/crisp_bridge.c` (`libcrispbridge.so`).
-- **Harbor dawn palette** (`#0F1A30`, `#263953`, `#62687C`, `#B28887`, `#D9AB9E`) across
-  light/dark themes, settings, keyboard key caps and accents.
-- **Penrose triangle icon** for the adaptive launcher icon (with monochrome layer), quick
-  tile, strip and voice bar.
+- **Minimal palette**: Hex-like neutral light/dark surfaces, Harbor dawn night ink
+  `#0F1A30`, restrained rose accent text (`#8C5D60` / `#D9AB9E`) and neutral slate keys.
+- **T + voice-wave icon**: white minimal mark on a flat `#0F1A30` background for the
+  adaptive launcher icon (with monochrome layer), quick tile, strip and voice bar.
 - App name, setup strings, diagnostics, notifications, signature default, exported words
   metadata and docs rebranded to **Tdy**.
 

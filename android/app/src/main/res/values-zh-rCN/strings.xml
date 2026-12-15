@@ -14,7 +14,7 @@
     <string name="setup_keyboard_enabled">在列表中选择 Tdy</string>
     <string name="setup_keyboard_off">在 Android 的键盘列表中打开它，然后返回</string>
     <string name="setup_keyboard_warning">Android 会对你打开的每个键盘显示警告。Tdy 会把你输入的内容留在这台手机上。</string>
-    <string name="setup_model_size">190 MB，Tdy 只需下载这一次</string>
+    <string name="setup_model_size">%1$d MB，Tdy 只需下载这一次</string>
     <string name="setup_language">语言</string>
     <string name="setup_language_phone">%1$s，你手机的语言</string>
     <string name="setup_language_first">%1$s，你手机的首选语言。要用 %2$s 听写，请按住空格键。</string>
@@ -45,8 +45,8 @@
     <string name="model_stopped">下载已停止。正在使用较小的内置模型。</string>
     <string name="model_no_connection">没有网络连接。正在使用较小的内置模型。</string>
     <string name="model_no_space">存储空间不足。正在使用较小的内置模型。</string>
-    <string name="model_loading">正在下载 190 MB · %1$d%%</string>
-    <string name="model_waiting_wifi">190 MB，连上 Wi-Fi 后自动开始下载。</string>
+    <string name="model_loading">正在下载 %1$d MB · %2$d%%</string>
+    <string name="model_waiting_wifi">%1$d MB，连上 Wi-Fi 后自动开始下载。</string>
     <string name="model_use_mobile_data">使用移动数据</string>
     <string name="model_download">下载</string>
     <string name="model_try_again">再试一次</string>

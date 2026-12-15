@@ -309,7 +309,7 @@ internal class ModelStore private constructor(private val name: String, private 
                 http.instanceFollowRedirects = false
                 http.connectTimeout = 15_000; http.readTimeout = 45_000
                 // Android's default user agent includes the phone model and OS build.
-                http.setRequestProperty("User-Agent", "HexModelDownloader/1")
+                http.setRequestProperty("User-Agent", "TdyModelDownloader/1")
                 http.setRequestProperty("Accept-Encoding", "identity")
                 if (from > 0) http.setRequestProperty("Range", "bytes=$from-")
                 when (http.responseCode) {

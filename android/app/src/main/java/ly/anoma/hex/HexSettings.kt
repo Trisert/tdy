@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -425,8 +426,13 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                         }
                         Card {
                             val action = modelAction(model)
-                            Entry(stringResource(R.string.model_title), modelStatus(model), action?.let { stringResource(it) } ?: "",
-                                if (action != null) download else null)
+                            Column {
+                                Entry(stringResource(R.string.model_title), modelStatus(model, ModelStore.small.megabytes),
+                                    action?.let { stringResource(it) } ?: "", if (action != null) download else null)
+                                if (model is ModelStore.State.Loading) LinearProgressIndicator(progress = { model.percent / 100f },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                                    trackColor = colorResource(R.color.rule))
+                            }
                             // Not while Automatic chooses among several languages: those dictations all use today's model.
                             // Chosen for this phone (Labs › Pick the English model for this phone), the line says what is
                             // true now: waiting for Wi-Fi, downloading, stopped, or in use.
@@ -443,16 +449,21 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             val cohereSize = ModelStore.cohere.megabytes
                             val cohereAction = modelAction(cohere)
                             Rule()
-                            Entry(stringResource(R.string.cohere_model_title),
-                                if (cohere == ModelStore.State.Available) stringResource(R.string.cohere_model_size, cohereSize)
-                                else modelStatus(cohere),
-                                cohereAction?.let { stringResource(it) } ?: "",
-                                cohereAction?.let {
-                                    {
-                                        if (cohere == ModelStore.State.WaitingForWifi) ModelStore.cohere.useMobileData(context)
-                                        else ModelStore.cohere.download(context)
-                                    }
-                                })
+                            Column {
+                                Entry(stringResource(R.string.cohere_model_title),
+                                    if (cohere == ModelStore.State.Available) stringResource(R.string.cohere_model_size, cohereSize)
+                                    else modelStatus(cohere, cohereSize),
+                                    cohereAction?.let { stringResource(it) } ?: "",
+                                    cohereAction?.let {
+                                        {
+                                            if (cohere == ModelStore.State.WaitingForWifi) ModelStore.cohere.useMobileData(context)
+                                            else ModelStore.cohere.download(context)
+                                        }
+                                    })
+                                if (cohere is ModelStore.State.Loading) LinearProgressIndicator(progress = { cohere.percent / 100f },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp),
+                                    trackColor = colorResource(R.color.rule))
+                            }
                         }
                     }
                     Page.Keyboard -> {
