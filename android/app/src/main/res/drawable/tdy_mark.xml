@@ -6,13 +6,10 @@
     android:viewportHeight="108">
     <group android:pivotX="54" android:pivotY="54" android:scaleX="1.35" android:scaleY="1.35">
         <path
-            android:pathData="M31.09,36.77 L73.13,36.77 L72.50,42.03 L30.47,42.03 Z"
+            android:pathData="M28.02,46.74 C41.31,42.52 57.01,38.29 79.96,31.04 C63.05,40.10 48.55,44.93 32.85,51.57 Z"
             android:fillColor="#FFFFFF" />
         <path
-            android:pathData="M51.39,41.74 L56.64,41.74 L64.73,74.72 L59.77,74.72 Z"
-            android:fillColor="#FFFFFF" />
-        <path
-            android:pathData="M28.02,74.72 C40.86,65.38 57.21,51.37 79.98,30.35 C65.38,47.86 50.21,63.04 35.03,77.64 Z"
+            android:pathData="M50.37,42.52 L57.61,41.31 L53.38,76.33 L47.35,76.94 Z"
             android:fillColor="#FFFFFF" />
     </group>
 </vector>
