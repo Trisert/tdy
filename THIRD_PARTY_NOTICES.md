@@ -525,19 +525,25 @@ License: https://www.apache.org/licenses/LICENSE-2.0
 
 ## CrispASR, ggml, KleidiAI and LLVM OpenMP (Tdy)
 
-The prebuilt arm64-v8a libraries in `android/app/src/main/assets/engine/fast/`
-come from `cohere-nano-engine-arm64-fast.zip` release v1.0
+The arm64-v8a libraries in `android/app/src/main/assets/engine/fast/` (stored as
+`.pack` files) are built from CrispASR v0.8.59
+(commit `c7c452ce549859b03a99a17f300c39f36d64f638`, MIT) and its ggml submodule
+`b2c04a757044b418009c9ec7b36485429f0b714e` (MIT), with `GGML_VULKAN=ON`, the fast
+ARM CPU flags (`dotprod`, `i8mm`, `fp16`) and KleidiAI, plus Tdy's persistent
+Vulkan pipeline-cache patch (`docs/vulkan-pipeline-cache.patch`). The original
+prebuilt CPU engine came from `cohere-nano-engine-arm64-fast.zip` release v1.0
 (https://github.com/icemunk/cohere-nano-android/releases/tag/v1.0, SHA-256
-`d64e82c6e18a36b91f3a89c8fd98f3d74c2238e4ca712c5c158a0ef875defbbf`):
+`d64e82c6e18a36b91f3a89c8fd98f3d74c2238e4ca712c5c158a0ef875defbbf`).
 
 - `libcrispasr.so`: CrispASR by CrispStrobe and contributors, MIT.
   https://github.com/CrispStrobe/CrispASR
-- `libggml.so`, `libggml-base.so`, `libggml-cpu.so`: ggml by Georgi Gerganov
-  and contributors, MIT. https://github.com/ggml-org/ggml
+- `libggml.so`, `libggml-base.so`, `libggml-cpu.so`, `libggml-vulkan.so`: ggml by
+  Georgi Gerganov and contributors, MIT. https://github.com/ggml-org/ggml
 - KleidiAI (used inside `libggml-cpu.so`): Arm, Apache License 2.0.
   https://gitlab.arm.com/kleidi/kleidiai
 - `libomp.so`: LLVM OpenMP runtime from the Android NDK, Apache License 2.0
   with LLVM exceptions. https://github.com/llvm/llvm-project
+- `libggml-vulkan.so` uses the Vulkan loader (`libvulkan.so`) from Android.
 
 `android/app/src/main/cpp/crisp_bridge.c` is adapted from
 icemunk/cohere-nano-android's `bridge/crisp_bridge.c` (MIT, commit

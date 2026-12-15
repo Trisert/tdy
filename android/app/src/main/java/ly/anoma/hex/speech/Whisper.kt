@@ -6,6 +6,7 @@ import android.content.res.AssetManager
 import android.util.Log
 import ly.anoma.hex.BuildConfig
 import ly.anoma.hex.typing.TypingModel
+import ly.anoma.hex.typing.TypingPreferences
 import java.io.File
 import java.time.LocalDate
 import java.util.concurrent.Executors
@@ -69,6 +70,11 @@ internal object SpeechModel {
     private var english = 0L
     /** Tdy's Cohere Transcribe 2.0 Nano session (CrispASR), while it is the model loaded. */
     private var cohere = 0L
+    /** Whether the loaded Cohere session runs on the Vulkan backend (Labs › Dictation › Vulkan GPU). */
+    private var cohereVulkan = false
+    /** The pipeline cache file for the loaded Vulkan session, and whether this session already saved it. */
+    private var cohereCachePath: String? = null
+    private var cohereCacheSaved = false
     /** Whether libhexenglish.so has been loaded in this process: until then nothing touches [Parakeet]. */
     @Volatile private var englishUsed = false
     /** Android's available memory below which an English dictation keeps today's model, when that is the one loaded,
@@ -203,12 +209,26 @@ internal object SpeechModel {
             Log.w("HexSpeech", "cohere decode failed: ${e.javaClass.simpleName}")
             null
         }
-        return if (text == null) CohereResult.Failed else CohereResult.Text(text)
+        if (text == null) return CohereResult.Failed
+        // The first Vulkan transcription compiles the pipelines; save the cache right after it so the next
+        // process loads them in <1 ms instead of paying the cold start again. A few hundred KB, <2 ms to write.
+        if (cohereVulkan && !cohereCacheSaved) {
+            val path = cohereCachePath
+            if (path != null) {
+                runCatching { CrispEngine.saveCache(path) }
+                    .onSuccess { if (it == 0) cohereCacheSaved = true }
+            }
+        }
+        return CohereResult.Text(text)
     }
 
     /** Opens Cohere Transcribe 2.0 Nano's session, freeing today's model; null when it is ready, else why it can't run. */
     private fun openCohere(app: Context): CohereResult.Unavailable? {
-        if (cohere != 0L) return null
+        val wantVulkan = TypingPreferences(app).vulkanDictation && CrispEngine.vulkanSupported()
+        if (cohere != 0L) {
+            if (cohereVulkan == wantVulkan) return null
+            freeCohere()
+        }
         val file = ModelStore.cohere.verified(app) ?: return CohereResult.Unavailable(Unready.NoFile)
         if (shortOfMemory(app)) return CohereResult.Unavailable(Unready.LowMemory)
         if (!CrispEngine.supported()) return CohereResult.Unavailable(Unready.LoadFailed)
@@ -223,8 +243,9 @@ internal object SpeechModel {
             Log.w("HexSpeech", "cohere engine load failed: $it")
             return CohereResult.Unavailable(Unready.LoadFailed)
         }
+        val cachePath = if (wantVulkan) CrispEngine.cacheFile(app).absolutePath else null
         val session = try {
-            CrispEngine.open(file.absolutePath, cohereThreads())
+            CrispEngine.open(file.absolutePath, cohereThreads(), wantVulkan, cachePath)
         } catch (_: UnsatisfiedLinkError) {
             0L
         } catch (e: Exception) {
@@ -234,12 +255,27 @@ internal object SpeechModel {
         if (session == 0L) return CohereResult.Unavailable(Unready.LoadFailed)
         opened++
         cohere = session
+        cohereVulkan = wantVulkan
+        cohereCachePath = cachePath
+        cohereCacheSaved = false
         return null
     }
 
     private fun cohereThreads() = minOf(6, Runtime.getRuntime().availableProcessors())
 
-    private fun freeCohere() { if (cohere != 0L) CrispEngine.close(cohere); cohere = 0L }
+    private fun freeCohere() {
+        if (cohere != 0L) {
+            if (cohereVulkan) {
+                // Save any pipelines added since the first transcription (e.g. a long clip's second chunk).
+                cohereCachePath?.let { path -> runCatching { CrispEngine.saveCache(path) } }
+            }
+            CrispEngine.close(cohere)
+            cohere = 0L
+        }
+        cohereVulkan = false
+        cohereCachePath = null
+        cohereCacheSaved = false
+    }
 
     /** English's typing model, shared with the keyboard when both run in the same process, for [SentenceEnds]. */
     private fun lowercaseEnglish(app: Context, word: String): Boolean {

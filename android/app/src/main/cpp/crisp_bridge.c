@@ -22,16 +22,31 @@
 typedef struct crispasr_session crispasr_session;
 typedef struct crispasr_session_result crispasr_session_result;
 
+typedef struct crispasr_session_request crispasr_session_request;
+struct crispasr_session_request {
+    int abi_version;
+    int n_threads;
+    int use_gpu;
+    int verbosity;
+    int flash_attn;
+    int n_gpu_layers;
+    int reserved[6];
+};
+
 static crispasr_session* (*p_open)(const char*, int);
+static crispasr_session* (*p_open_params)(const char*, const char*, const struct crispasr_session_request*);
+static void (*p_set_gpu_backend)(const char*);
+static int (*p_save_cache)(const char*);
 static crispasr_session_result* (*p_transcribe)(crispasr_session*, const float*, int, const char*);
 static int (*p_n_segments)(crispasr_session_result*);
 static const char* (*p_segment_text)(crispasr_session_result*, int);
 static void (*p_result_free)(crispasr_session_result*);
 static void (*p_close)(crispasr_session*);
 
-// Dependencies first: each later library finds the earlier ones by soname.
+// Dependencies first: each later library finds the earlier ones by soname. Vulkan must be loaded before
+// libggml.so (its DT_NEEDED); libggml-vulkan.so is the patched persistent-pipeline-cache build.
 static const char* LIBS[] = {
-    "libomp.so", "libggml-base.so", "libggml-cpu.so", "libggml.so", "libcrispasr.so",
+    "libomp.so", "libggml-base.so", "libggml-cpu.so", "libggml-vulkan.so", "libggml.so", "libcrispasr.so",
 };
 
 static jstring err(JNIEnv* env, const char* what, const char* detail) {
@@ -45,6 +60,7 @@ static jstring nativeLoad(JNIEnv* env, jclass cls, jstring jdir) {
     if (p_open) return NULL;
     const char* dir = (*env)->GetStringUTFChars(env, jdir, NULL);
     void* engine = NULL;
+    void* vk = NULL;
     for (size_t i = 0; i < sizeof LIBS / sizeof LIBS[0]; i++) {
         char path[1024];
         snprintf(path, sizeof path, "%s/%s", dir, LIBS[i]);
@@ -54,15 +70,19 @@ static jstring nativeLoad(JNIEnv* env, jclass cls, jstring jdir) {
             (*env)->ReleaseStringUTFChars(env, jdir, dir);
             return e;
         }
+        if (strcmp(LIBS[i], "libggml-vulkan.so") == 0) vk = h;
         engine = h;
     }
     (*env)->ReleaseStringUTFChars(env, jdir, dir);
     p_open = dlsym(engine, "crispasr_session_open");
+    p_open_params = dlsym(engine, "crispasr_session_open_with_params");
+    p_set_gpu_backend = dlsym(engine, "crispasr_set_gpu_backend");
     p_transcribe = dlsym(engine, "crispasr_session_transcribe_lang");
     p_n_segments = dlsym(engine, "crispasr_session_result_n_segments");
     p_segment_text = dlsym(engine, "crispasr_session_result_segment_text");
     p_result_free = dlsym(engine, "crispasr_session_result_free");
     p_close = dlsym(engine, "crispasr_session_close");
+    p_save_cache = vk ? dlsym(vk, "ggml_vk_save_pipeline_cache") : NULL;
     if (!p_open || !p_transcribe || !p_n_segments || !p_segment_text || !p_result_free || !p_close) {
         p_open = NULL;
         return err(env, "The engine library is missing a call the bridge needs", NULL);
@@ -70,13 +90,51 @@ static jstring nativeLoad(JNIEnv* env, jclass cls, jstring jdir) {
     return NULL;
 }
 
-// A session with the model loaded, or 0.
-static jlong nativeOpen(JNIEnv* env, jclass cls, jstring jmodel, jint threads) {
+// A session with the model loaded, or 0. use_gpu=1 tries Vulkan (skipping the first cold transcribe's
+// pipeline compilation by loading the persistent cache at cache_path), falling back to CPU if the GPU
+// session cannot open; use_gpu=0 is the plain CPU path. Settings are applied before the session opens.
+static jlong nativeOpen(JNIEnv* env, jclass cls, jstring jmodel, jint threads, jint use_gpu, jstring jcache) {
     if (!p_open) return 0;
     const char* model = (*env)->GetStringUTFChars(env, jmodel, NULL);
-    crispasr_session* s = p_open(model, threads);
+    const char* cache = jcache ? (*env)->GetStringUTFChars(env, jcache, NULL) : NULL;
+    crispasr_session_request params;
+    memset(&params, 0, sizeof params);
+    params.abi_version = 1;
+    params.n_threads = threads;
+    params.verbosity = 0;
+    crispasr_session* s = NULL;
+    if (use_gpu) {
+        setenv("CRISPASR_COHERE_V2_KSTEP", "4", 1);
+        setenv("CRISPASR_COHERE_V2_GQA_BROADCAST", "1", 1);
+        setenv("CRISPASR_COHERE_V2_DIRECT_CONV", "1", 1);
+        if (cache && *cache) setenv("GGML_VK_PIPELINE_CACHE", cache, 1);
+        else unsetenv("GGML_VK_PIPELINE_CACHE");
+        if (p_set_gpu_backend) p_set_gpu_backend("vulkan");
+        params.use_gpu = 1;
+        s = p_open_params ? p_open_params(model, NULL, &params) : p_open(model, threads);
+        if (!s) {
+            if (p_set_gpu_backend) p_set_gpu_backend("cpu");
+            params.use_gpu = 0;
+            s = p_open_params ? p_open_params(model, NULL, &params) : p_open(model, threads);
+        }
+    } else {
+        unsetenv("GGML_VK_PIPELINE_CACHE");
+        if (p_set_gpu_backend) p_set_gpu_backend("cpu");
+        params.use_gpu = 0;
+        s = p_open_params ? p_open_params(model, NULL, &params) : p_open(model, threads);
+    }
+    if (cache) (*env)->ReleaseStringUTFChars(env, jcache, cache);
     (*env)->ReleaseStringUTFChars(env, jmodel, model);
     return (jlong)(intptr_t)s;
+}
+
+// Flushes the Vulkan pipeline cache to path (WKB file); returns 0 on success, negative on error.
+static jint nativeSaveCache(JNIEnv* env, jclass cls, jstring jpath) {
+    if (!p_save_cache || !jpath) return -2;
+    const char* path = (*env)->GetStringUTFChars(env, jpath, NULL);
+    int rc = path ? p_save_cache(path) : -1;
+    if (path) (*env)->ReleaseStringUTFChars(env, jpath, path);
+    return (jint)rc;
 }
 
 // Reads a segment result into one trimmed string.
@@ -133,7 +191,8 @@ static void nativeClose(JNIEnv* env, jclass cls, jlong handle) {
 // so CrispEngine.load() catches UnsatisfiedLinkError and dictation falls back to Whisper instead of crashing.
 static const JNINativeMethod METHODS[] = {
     {"nativeLoad", "(Ljava/lang/String;)Ljava/lang/String;", (void*)nativeLoad},
-    {"nativeOpen", "(Ljava/lang/String;I)J", (void*)nativeOpen},
+    {"nativeOpen", "(Ljava/lang/String;IILjava/lang/String;)J", (void*)nativeOpen},
+    {"nativeSaveCache", "(Ljava/lang/String;)I", (void*)nativeSaveCache},
     {"nativeTranscribeShort", "(J[SLjava/lang/String;)Ljava/lang/String;", (void*)nativeTranscribeShort},
     {"nativeClose", "(J)V", (void*)nativeClose},
 };

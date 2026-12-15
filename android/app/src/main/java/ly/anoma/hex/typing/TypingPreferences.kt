@@ -299,6 +299,12 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var testKeyboardOnHome: Boolean
         get() = prefs.getBoolean(TEST_KEYBOARD_ON_HOME, false)
         set(value) { prefs.edit().putBoolean(TEST_KEYBOARD_ON_HOME, value).apply() }
+    /** Labs › Dictation › Vulkan GPU: run Cohere dictation on the phone's GPU through Vulkan, with a persistent
+     * pipeline cache. Off by default; only offered on a GPU/CPU combination the build has been measured on, with a
+     * transparent fallback to CPU if the GPU session cannot open. */
+    var vulkanDictation: Boolean
+        get() = prefs.getBoolean(VULKAN_DICTATION, false)
+        set(value) { prefs.edit().putBoolean(VULKAN_DICTATION, value).apply() }
 
     // Remember only explicit rejection of this exact pair in this language; never save typed text.
     private fun pair(language: String, original: String, replacement: String): String {
@@ -370,5 +376,6 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         const val KEY_COLOR = "keyColor"
         const val HARDWARE_KEYBOARD = "hardwareKeyboard"
         const val TEST_KEYBOARD_ON_HOME = "testKeyboardOnHome"
+        const val VULKAN_DICTATION = "vulkanDictation"
     }
 }

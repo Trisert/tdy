@@ -334,6 +334,9 @@
     <string name="key_vibration_detail">Vibrates keypresses at the strength you set instead of the phone’s. Follows Haptics and touch feedback</string>
     <string name="key_vibration_unsupported">This phone can’t change vibration strength, so keys keep the default tap</string>
     <string name="key_vibration_percent">%1$d%%</string>
+    <!-- Labs › Dictation › Vulkan GPU (experimental; Exynos 2400 / Xclipse 940 whitelist). -->
+    <string name="vulkan_dictation">Vulkan GPU</string>
+    <string name="vulkan_dictation_detail">Run Italian dictation on the GPU: faster on longer phrases and uses less memory. Experimental; falls back to CPU if it fails.</string>
     <!-- Labs › Keyboard › Key colors, iPhone Tdy's words. -->
     <string name="key_colors">Key colors</string>
     <string name="key_color">Color</string>

@@ -245,6 +245,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     var speechRecognizer by remember { mutableStateOf(SpeechRecognizerLab.enabled(context)) }
     val dictationSounds = remember(revision) { speech.dictationSounds }
     val soundSet = remember(revision) { speech.soundSet }
+    val vulkanDictation = remember(revision) { typing.vulkanDictation }
     val keyColors = remember(revision) { typing.keyColors }
     val keyColor = remember(revision) { typing.keyColor }
     val hardwareKeyboard = remember(revision) { typing.hardwareKeyboard }
@@ -633,6 +634,17 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 Rule()
                                 // Labs › Dictation sounds: off, dictation is silent and no sound is loaded.
                                 DictationSoundRows(dictationSounds, soundSet, { speech.dictationSounds = it }) { open(Page.Sounds) }
+                                // Labs › Dictation › Vulkan GPU: offered only where the fast CPU engine and the GPU
+                                // (Exynos 2400 / Xclipse 940) are both present; everything else stays on CPU.
+                                if (CrispEngine.vulkanSupported()) {
+                                    Rule()
+                                    Toggle(stringResource(R.string.vulkan_dictation), stringResource(R.string.vulkan_dictation_detail),
+                                        vulkanDictation, noteLines = Int.MAX_VALUE) {
+                                        typing.vulkanDictation = it
+                                        // The loaded Cohere session follows the choice: reopen it on the next dictation.
+                                        SpeechModel.releaseSoon()
+                                    }
+                                }
                             }
                             Label(stringResource(R.string.labs_output), muted = true, size = 14,
                                 mod = Modifier.padding(start = 16.dp))

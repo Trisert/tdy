@@ -1,0 +1,193 @@
+diff --git i/include/ggml-vulkan.h w/include/ggml-vulkan.h
+index ed5ea5f..e7ab836 100644
+--- i/include/ggml-vulkan.h
++++ w/include/ggml-vulkan.h
+@@ -24,6 +24,10 @@ GGML_BACKEND_API ggml_backend_buffer_type_t ggml_backend_vk_host_buffer_type(voi
+ 
+ GGML_BACKEND_API ggml_backend_reg_t ggml_backend_vk_reg(void);
+ 
++// CrispASR patch: serialize the device pipeline cache to a file (tmp file + rename).
++// Returns 0 on success, negative on error. path == NULL uses $GGML_VK_PIPELINE_CACHE.
++GGML_BACKEND_API int ggml_vk_save_pipeline_cache(const char * path);
++
+ #ifdef  __cplusplus
+ }
+ #endif
+diff --git i/src/ggml-vulkan/ggml-vulkan-types.h w/src/ggml-vulkan/ggml-vulkan-types.h
+index fa7e42e..d5f344f 100644
+--- i/src/ggml-vulkan/ggml-vulkan-types.h
++++ w/src/ggml-vulkan/ggml-vulkan-types.h
+@@ -63,6 +63,8 @@ typedef struct VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT {
+ #endif
+ 
+ #include <algorithm>
++#include <chrono>
++#include <cstdio>
+ #include <cmath>
+ #include <functional>
+ #include <iomanip>
+@@ -733,6 +735,10 @@ struct vk_device_struct {
+     bool pipeline_robustness;
+     bool memory_priority;
+     vk::Device device;
++    // CrispASR patch: persistent pipeline cache ($GGML_VK_PIPELINE_CACHE=<file>)
++    vk::PipelineCache pipeline_cache;
++    std::mutex pipeline_cache_mutex;
++    std::string pipeline_cache_path;
+     uint32_t vendor_id;
+     vk::DriverId driver_id;
+     vk_device_architecture architecture;
+diff --git i/src/ggml-vulkan/ggml-vulkan.cpp w/src/ggml-vulkan/ggml-vulkan.cpp
+index 764c070..f6c0ad7 100644
+--- i/src/ggml-vulkan/ggml-vulkan.cpp
++++ w/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -771,7 +771,10 @@ static void ggml_vk_create_pipeline_func(vk_device& device, vk_pipeline& pipelin
+ #endif
+ 
+     try {
+-        pipeline->pipeline = device->device.createComputePipeline(VK_NULL_HANDLE, compute_pipeline_create_info).value;
++        // CrispASR patch: use the device pipeline cache; vkCreateComputePipelines is
++        // externally synchronized on the cache object, so serialize creations.
++        std::lock_guard<std::mutex> cache_lock(device->pipeline_cache_mutex);
++        pipeline->pipeline = device->device.createComputePipeline(device->pipeline_cache, compute_pipeline_create_info).value;
+     } catch (const vk::SystemError& e) {
+         std::cerr << "ggml_vulkan: compute pipeline creation failed for " << pipeline->name << ": " << e.what() << std::endl;
+         throw;
+@@ -4559,6 +4562,116 @@ static bool ggml_vk_has_rebar(const vk::PhysicalDevice & physical_device) {
+ 
+ static void ggml_vk_device_start_keepalive(vk_device& device);
+ 
++// CrispASR patch: persistent Vulkan pipeline cache.
++// GGML_VK_PIPELINE_CACHE=<file> sets the cache file loaded at device creation and
++// the default destination of ggml_vk_save_pipeline_cache(NULL). A missing,
++// unreadable or driver-rejected cache falls back to an empty cache.
++static constexpr long GGML_VK_PIPELINE_CACHE_MAX_BYTES = 64 * 1024 * 1024;
++
++static void ggml_vk_pipeline_cache_init(vk_device& device) {
++    const char * env = getenv("GGML_VK_PIPELINE_CACHE");
++    if (!env || !*env) {
++        return;
++    }
++    device->pipeline_cache_path = env;
++
++    const auto t0 = std::chrono::steady_clock::now();
++    std::vector<uint8_t> initial_data;
++    FILE * f = fopen(env, "rb");
++    if (f) {
++        if (fseek(f, 0, SEEK_END) == 0) {
++            const long sz = ftell(f);
++            if (fseek(f, 0, SEEK_SET) == 0 && sz > 0 && sz <= GGML_VK_PIPELINE_CACHE_MAX_BYTES) {
++                initial_data.resize((size_t) sz);
++                if (fread(initial_data.data(), 1, initial_data.size(), f) != initial_data.size()) {
++                    initial_data.clear();
++                }
++            }
++        }
++        fclose(f);
++    }
++    const size_t file_bytes = initial_data.size();
++
++    vk::PipelineCacheCreateInfo create_info;
++    create_info.flags = vk::PipelineCacheCreateFlags();
++    create_info.initialDataSize = initial_data.size();
++    create_info.pInitialData = initial_data.empty() ? nullptr : initial_data.data();
++
++    try {
++        device->pipeline_cache = device->device.createPipelineCache(create_info);
++    } catch (const vk::SystemError & e) {
++        GGML_LOG_WARN("ggml_vulkan: pipeline cache %s rejected (%s), recreating empty\n", env, e.what());
++        initial_data.clear();
++        create_info.initialDataSize = 0;
++        create_info.pInitialData = nullptr;
++        try {
++            device->pipeline_cache = device->device.createPipelineCache(create_info);
++        } catch (const vk::SystemError & e2) {
++            GGML_LOG_WARN("ggml_vulkan: pipeline cache creation failed (%s), continuing without cache\n", e2.what());
++            device->pipeline_cache = nullptr;
++            return;
++        }
++    }
++    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++    GGML_LOG_INFO("ggml_vulkan: pipeline cache %s: %s (%zu bytes, %.1f ms)\n",
++                  file_bytes ? "loaded" : "created empty", env, file_bytes, ms);
++}
++
++extern "C" int ggml_vk_save_pipeline_cache(const char * path) {
++    if (!path || !*path) {
++        path = getenv("GGML_VK_PIPELINE_CACHE");
++    }
++    if (!path || !*path) {
++        GGML_LOG_WARN("ggml_vk_save_pipeline_cache: no path (set GGML_VK_PIPELINE_CACHE)\n");
++        return -1;
++    }
++
++    vk_device device;
++    for (size_t i = 0; i < GGML_VK_MAX_DEVICES; i++) {
++        if (vk_instance.devices[i] && vk_instance.devices[i]->pipeline_cache) {
++            device = vk_instance.devices[i];
++            break;
++        }
++    }
++    if (!device) {
++        GGML_LOG_WARN("ggml_vk_save_pipeline_cache: no Vulkan device with a pipeline cache\n");
++        return -2;
++    }
++
++    std::vector<uint8_t> data;
++    {
++        std::lock_guard<std::mutex> lock(device->pipeline_cache_mutex);
++        try {
++            data = device->device.getPipelineCacheData(device->pipeline_cache);
++        } catch (const vk::SystemError & e) {
++            GGML_LOG_WARN("ggml_vk_save_pipeline_cache: getPipelineCacheData failed (%s)\n", e.what());
++            return -3;
++        }
++    }
++    if (data.empty()) {
++        return -4;
++    }
++
++    const std::string tmp = std::string(path) + ".tmp";
++    FILE * f = fopen(tmp.c_str(), "wb");
++    if (!f) {
++        GGML_LOG_WARN("ggml_vk_save_pipeline_cache: cannot open %s for writing\n", tmp.c_str());
++        return -5;
++    }
++    const bool ok = fwrite(data.data(), 1, data.size(), f) == data.size() && fflush(f) == 0;
++    fclose(f);
++    if (!ok) {
++        remove(tmp.c_str());
++        return -6;
++    }
++    if (rename(tmp.c_str(), path) != 0) {
++        remove(tmp.c_str());
++        return -7;
++    }
++    GGML_LOG_INFO("ggml_vulkan: saved pipeline cache: %s (%zu bytes)\n", path, data.size());
++    return 0;
++}
++
+ vk_device ggml_vk_get_device(size_t idx) {
+     VK_LOG_DEBUG("ggml_vk_get_device(" << idx << ")");
+ 
+@@ -5558,6 +5671,8 @@ vk_device ggml_vk_get_device(size_t idx) {
+                                  (device->subgroup_size == 32 && device->coopmat_support_16x16x16_f32acc && (getenv("GGML_VK_FORCE_XE_FA") != nullptr)));
+ #endif
+ 
++        ggml_vk_pipeline_cache_init(device);
++
+         ggml_vk_load_shaders(device);
+ 
+         // Prefer a dedicated transfer queue on AMD dGPUs (non-GCN) when graphics queue use is disabled.
+@@ -17777,6 +17892,11 @@ vk_device_struct::~vk_device_struct() {
+     }
+     all_pipelines.clear();
+ 
++    if (pipeline_cache) {
++        device.destroyPipelineCache(pipeline_cache);
++        pipeline_cache = nullptr;
++    }
++
+     device.destroyDescriptorSetLayout(dsl);
+ 
+     device.destroy();
