@@ -105,19 +105,6 @@ static jstring collect(JNIEnv* env, crispasr_session_result* r) {
     return out;
 }
 
-// The text of 16 kHz mono float samples; null when the engine gave no result.
-static jstring nativeTranscribe(JNIEnv* env, jclass cls, jlong handle, jfloatArray jpcm, jstring jlang) {
-    if (!p_transcribe || !handle) return NULL;
-    jsize n = (*env)->GetArrayLength(env, jpcm);
-    jfloat* pcm = (*env)->GetFloatArrayElements(env, jpcm, NULL);
-    const char* lang = (*env)->GetStringUTFChars(env, jlang, NULL);
-    crispasr_session_result* r = p_transcribe((crispasr_session*)(intptr_t)handle, pcm, n, lang);
-    (*env)->ReleaseStringUTFChars(env, jlang, lang);
-    (*env)->ReleaseFloatArrayElements(env, jpcm, pcm, JNI_ABORT);
-    if (!r) return NULL;
-    return collect(env, r);
-}
-
 // The text of 16 kHz mono signed 16-bit samples; converted to float here.
 static jstring nativeTranscribeShort(JNIEnv* env, jclass cls, jlong handle, jshortArray jpcm, jstring jlang) {
     if (!p_transcribe || !handle) return NULL;
@@ -141,10 +128,12 @@ static void nativeClose(JNIEnv* env, jclass cls, jlong handle) {
     if (p_close && handle) p_close((crispasr_session*)(intptr_t)handle);
 }
 
+// Must list exactly the native methods declared in CrispEngine.kt: RegisterNatives fails on a name or
+// signature that is missing, and leaves a pending exception. Fail soft (clear it and return JNI_ERR)
+// so CrispEngine.load() catches UnsatisfiedLinkError and dictation falls back to Whisper instead of crashing.
 static const JNINativeMethod METHODS[] = {
     {"nativeLoad", "(Ljava/lang/String;)Ljava/lang/String;", (void*)nativeLoad},
     {"nativeOpen", "(Ljava/lang/String;I)J", (void*)nativeOpen},
-    {"nativeTranscribe", "(J[FLjava/lang/String;)Ljava/lang/String;", (void*)nativeTranscribe},
     {"nativeTranscribeShort", "(J[SLjava/lang/String;)Ljava/lang/String;", (void*)nativeTranscribeShort},
     {"nativeClose", "(J)V", (void*)nativeClose},
 };
@@ -153,7 +142,10 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     JNIEnv* env;
     if ((*vm)->GetEnv(vm, (void**)&env, JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
     jclass cls = (*env)->FindClass(env, CRISP_BRIDGE_CLASS);
-    if (!cls) return JNI_ERR;
-    if ((*env)->RegisterNatives(env, cls, METHODS, sizeof METHODS / sizeof METHODS[0]) != 0) return JNI_ERR;
+    if (!cls) { if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env); return JNI_ERR; }
+    if ((*env)->RegisterNatives(env, cls, METHODS, sizeof METHODS / sizeof METHODS[0]) != 0) {
+        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+        return JNI_ERR;
+    }
     return JNI_VERSION_1_6;
 }
