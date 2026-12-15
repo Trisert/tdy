@@ -22,8 +22,8 @@ full upstream Android specification in `android/README.hex.md`.
   `android/app/src/main/cpp/crisp_bridge.c` (`libcrispbridge.so`).
 - **Minimal palette**: Hex-like neutral light/dark surfaces, Harbor dawn night ink
   `#0F1A30`, restrained rose accent text (`#8C5D60` / `#D9AB9E`) and neutral slate keys.
-- **T + swoosh icon**: white curved-line T monogram: uniform rounded stroke, arc crossbar and gently curved stem on a flat
-  `#0F1A30` background; bounding box 52 × 43.6 in the 108 viewport, exactly centred on (54,54); adaptive
+- **T + swoosh icon**: Hex's original nested-hexagon mark with a T cutout inside the inner hexagon on a flat
+  `#0F1A30` background; original Hex mark geometry and 26% adaptive inset; flat #0F1A30 background; adaptive
   launcher icon with monochrome layer, quick tile, strip and voice bar. Design chosen via Jev decision model.
 - App name, setup strings, diagnostics, notifications, signature default, exported words
   metadata and docs rebranded to **Tdy**.
