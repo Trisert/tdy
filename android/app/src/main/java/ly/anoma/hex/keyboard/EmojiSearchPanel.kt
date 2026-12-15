@@ -22,7 +22,7 @@ import ly.anoma.hex.useInter
 import kotlin.math.roundToInt
 
 /** Labs › Keyboard › Emoji search's query while its field is open: the keys type here ([KeyboardEngine.emojiQuery]),
- * never into the app's field. Return ends the search, as on iPhone Hex. Nothing typed here is kept. */
+ * never into the app's field. Return ends the search, as on iPhone Tdy. Nothing typed here is kept. */
 internal class EmojiQuery(private val changed: (String) -> Unit, private val done: () -> Unit) {
     var text = ""
         private set
@@ -76,7 +76,7 @@ internal fun emojiStarters(recent: List<String>, index: EmojiSearch, count: Int)
     return out.take(count)
 }
 
-/** The search's boost, as iPhone Hex's: your recent emoji, the newest 1 fading to 0 down the list (the picker keeps
+/** The search's boost, as iPhone Tdy's: your recent emoji, the newest 1 fading to 0 down the list (the picker keeps
  * no counts), or 0.5 for an everyday one, whichever is more. */
 internal fun searchBoost(recent: List<String>): (String) -> Float {
     val at = recent.withIndex().associate { (i, e) -> e to 1f - i.toFloat() / maxOf(1, recent.size) }

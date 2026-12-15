@@ -31,7 +31,7 @@ class VoiceOnlyTest {
         assertFalse(VoiceOnly.shows(lab = true, subtypeMode = "Voice"))
     }
 
-    // Labs › Keyboard › Voice bar from the Hex menu (#2869).
+    // Labs › Keyboard › Voice bar from the Tdy menu (#2869).
     @Test fun theKeysCollapseOnlyWithTheLabOnAndVoiceOnlyChosen() {
         assertTrue(VoiceOnly.collapses(lab = true, collapsed = true, secure = false))
         assertFalse(VoiceOnly.collapses(lab = true, collapsed = false, secure = false))
@@ -51,7 +51,7 @@ class VoiceOnlyTest {
         assertFalse(VoiceOnly.opensCollapsed(menuLab = false, firstLab = false))
     }
 
-    // Labs › Dictate from Quick Settings, the other way to dictate without Hex as the keyboard.
+    // Labs › Dictate from Quick Settings, the other way to dictate without Tdy as the keyboard.
     @Test fun theQuickSettingsSheetClosesOnceItsTextIsCopied() {
         // Android 13 and later show their own copied preview: the sheet closes at once.
         assertEquals(0L, QuickDictation.closeAfterCopyMs(noteShown = false, sdk = 33))

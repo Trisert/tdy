@@ -3,11 +3,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Whether the phone's network charges for data (unmetered Wi-Fi or not), so the speech model waits for Wi-Fi
-         unless the person chooses mobile data. Hex asks for nothing else about the network. -->
+         unless the person chooses mobile data. Tdy asks for nothing else about the network. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- Hex registers no non-exported dynamic receivers through ContextCompat (below Android 13 they need this
+    <!-- Tdy registers no non-exported dynamic receivers through ContextCompat (below Android 13 they need this
          permission); register them directly instead. -->
     <permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
     <uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
@@ -27,7 +27,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Hex words files (docs/specs/hex-words.md): opened from Files, mail or the share sheet into a review
+        <!-- Tdy words files (docs/specs/hex-words.md): opened from Files, mail or the share sheet into a review
              sheet that changes nothing until Add. Content addresses only, no BROWSABLE category. -->
         <activity android:name=".words.WordsActivity" android:exported="true" android:label="@string/words_open_label">
             <intent-filter>
@@ -46,7 +46,7 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
-        <!-- Shares an exported words file from Hex's cache (res/xml/words_files.xml); not exported, per-share grants. -->
+        <!-- Shares an exported words file from Tdy's cache (res/xml/words_files.xml); not exported, per-share grants. -->
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.words"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/words_files" />
@@ -60,8 +60,8 @@
             <meta-data android:name="android.view.im" android:resource="@xml/input_method" />
         </service>
         <!-- Labs › Dictate from Quick Settings. Off in the manifest: the Labs switch enables the tile service, so with the
-             lab off Android offers no Hex tile. The sheet is Hex's own (not exported), in a task of its own so it opens
-             over the app in front rather than bringing Hex forward, and kept out of Recents. -->
+             lab off Android offers no Tdy tile. The sheet is Tdy's own (not exported), in a task of its own so it opens
+             over the app in front rather than bringing Tdy forward, and kept out of Recents. -->
         <service android:name=".QuickDictationTile" android:exported="true" android:enabled="false"
             android:label="@string/quick_tile" android:icon="@drawable/tdy_mark_mono"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
@@ -73,7 +73,7 @@
             android:taskAffinity="" android:launchMode="singleTask" android:excludeFromRecents="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale" />
         <!-- Labs › Keyboard › Answer apps' speech requests. Off in the manifest: the Labs switch enables it, so with the
-             lab off Android never offers Hex as a speech app. Exported because any app (SwiftKey's mic) may send the
+             lab off Android never offers Tdy as a speech app. Exported because any app (SwiftKey's mic) may send the
              request; it records only while its bar is on screen. Standard launch mode in the caller's task, so the
              result goes back to it. -->
         <activity android:name=".SpeechRequestActivity" android:exported="true" android:enabled="false"
@@ -86,7 +86,7 @@
             </intent-filter>
         </activity>
         <!-- Labs › Dictation › Speech recognizer for apps. Off in the manifest: the Labs switch enables it, so with the lab
-             off Android never lists Hex as a speech recognizer. Exported because any app may bind it through
+             off Android never lists Tdy as a speech recognizer. Exported because any app may bind it through
              SpeechRecognizer; it records only between an app's startListening and its result, stopListening or cancel,
              for that app (its attribution), which must hold the microphone permission too. -->
         <service android:name=".HexRecognitionService" android:exported="true" android:enabled="false"

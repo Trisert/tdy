@@ -12,7 +12,7 @@ internal object LocalCurrency {
         "PHP" to '₱', "KRW" to '₩', "RUB" to '₽', "UAH" to '₴',
         "TRY" to '₺')
 
-    /** [currencyCode]'s symbol, or null when Hex has none for it. */
+    /** [currencyCode]'s symbol, or null when Tdy has none for it. */
     fun symbol(currencyCode: String): Char? = symbols[currencyCode]
 
     /** The symbol of the first locale in [locales] with a country, read by its currency code, or null. */

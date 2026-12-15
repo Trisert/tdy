@@ -37,7 +37,7 @@ class JustCopiedTest {
     }
 
     @Test fun nothingIsOfferedWhenNothingIsKept() {
-        // Hex's own copies (dictations) never join the kept texts, so with only those copied there is nothing.
+        // Tdy's own copies (dictations) never join the kept texts, so with only those copied there is nothing.
         assertNull(JustCopied.fresh(emptyList(), now, offered = 0))
     }
 

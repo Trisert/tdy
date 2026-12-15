@@ -174,7 +174,7 @@ class DictationTrackerTest {
     @Test fun deletingAndDictatingAgainIsARedictation() {
         dictate("Meet at cloud nine.")
         tracker.observe()
-        tracker.keyboardRemoved() // Hex's Delete key takes the whole dictation out of an empty field
+        tracker.keyboardRemoved() // Tdy's Delete key takes the whole dictation out of an empty field
         field.delete(field.text.length)
         tracker.observe()
         now += 5_000
@@ -295,7 +295,7 @@ class DictationTrackerTest {
     @Test fun aDeletionWithoutADictationAfterItIsReportedDeleted() {
         dictate("Meet at noon.")
         tracker.observe()
-        tracker.keyboardRemoved() // Hex's Delete key took it
+        tracker.keyboardRemoved() // Tdy's Delete key took it
         field.delete(field.text.length)
         tracker.observe()
         now += 21_000

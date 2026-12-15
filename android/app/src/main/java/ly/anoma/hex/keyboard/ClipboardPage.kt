@@ -15,7 +15,7 @@ import ly.anoma.hex.R
 import ly.anoma.hex.useInter
 import kotlin.math.roundToInt
 
-/** The Hex menu's Clipboard page (Labs › Keyboard › Clipboard history): a line saying what a tap and a hold do, with
+/** The Tdy menu's Clipboard page (Labs › Keyboard › Clipboard history): a line saying what a tap and a hold do, with
  * Clear set apart at its end, then each kept text on a key-coloured tile, pinned first. A tap types the text and
  * closes the menu; a hold keeps the text in view and adds Pin, Delete and Cancel under it. Clear asks first and says
  * that pinned texts stay. The tiles take the system's key colour, as the emoji panel does, whatever the key colours. */

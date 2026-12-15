@@ -17,7 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Labs › Keyboard › Arabic layout: Apple's Arabic keys (as iPhone Hex draws them, #2433), Eastern Arabic digits,
+/** Labs › Keyboard › Arabic layout: Apple's Arabic keys (as iPhone Tdy draws them, #2433), Eastern Arabic digits,
  * ، ؛ ؟, the hamza seats and forms on held letters, and no English word of any kind. */
 class ArabicLayoutTest {
     private fun page(symbols: Boolean = false, more: Boolean = false, kind: FieldKind = FieldKind.Text,
@@ -80,7 +80,7 @@ class ArabicLayoutTest {
 
     @Test fun theArabicKeysTypeTheirOwnLettersAndNothingCorrectsThem() {
         val model = TypingModel.file(File("src/main/assets/typing/en.hextm"), "en")
-        // The layout has no model of its own, so Hex's engine reads the keys literally (configureTyping's
+        // The layout has no model of its own, so Tdy's engine reads the keys literally (configureTyping's
         // literalLayout): nothing is suggested, corrected or completed, exactly as on Русский.
         val decoder = SpatialDecoder(model).also { it.personal = PersonalWords(model, emptyList(), emptyMap()) }
         val word = TypingWord(decoder, spatial = false).also { it.standIn = true }

@@ -8,7 +8,7 @@
         <item name="android:statusBarColor">@color/page</item>
         <item name="android:navigationBarColor">@color/page</item>
     </style>
-    <!-- Labs › Dictate from Quick Settings' sheet: Hex's page colours on a card over the app in front. -->
+    <!-- Labs › Dictate from Quick Settings' sheet: Tdy's page colours on a card over the app in front. -->
     <style name="HexSheet" parent="HexApp">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -22,7 +22,7 @@
         <item name="android:navigationBarColor">@color/keyboard</item>
         <item name="android:windowBackground">@color/keyboard</item>
     </style>
-    <!-- The emoji picker's colours in Hex's flat keyboard look: Harbor dawn's accent for the chosen category, quiet icons and labels. -->
+    <!-- The emoji picker's colours in Tdy's flat keyboard look: Harbor dawn's accent for the chosen category, quiet icons and labels. -->
     <style name="HexEmoji" parent="HexIme">
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorControlNormal">@color/quiet</item>

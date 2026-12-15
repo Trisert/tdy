@@ -283,7 +283,7 @@ class NeverSuggestTest {
     }
 
     // A mark from the ?123 page ends the word typed on the letters as the letters page's own marks do: the
-    // engine keeps the word across the switch and asks the same TypingWord.endsWord (iPhone Hex's wordEnders, plus
+    // engine keeps the word across the switch and asks the same TypingWord.endsWord (iPhone Tdy's wordEnders, plus
     // the smart ”), so "teh" then ?123 "?" is "the?" (Gboard too). A digit or a mark that carries the token on (an
     // apostrophe, @, _, -, / or #) never ends it, so it corrects nothing on either page.
     @Test fun aClosingMarkFromTheSymbolPageCorrectsAsOnTheLetters() {
@@ -632,7 +632,7 @@ class NeverSuggestTest {
         assertEquals(listOf("e", "ma", "che"), word("it").predictions("ciao, "))
     }
 
-    // Keyboard › Swipe typing's decoder (SwipeDecoder, iPhone Hex's port) on the bundled models, with straight strokes
+    // Keyboard › Swipe typing's decoder (SwipeDecoder, iPhone Tdy's port) on the bundled models, with straight strokes
     // through the centres of a word's keys as KeyPlaneView lays them out (the Pixel 8's 107 x 155 px pitch).
     private fun swipeGrid(language: String): KeyGrid {
         val rows = ly.anoma.hex.keyboard.KeyboardLetters.rows(language)

@@ -61,7 +61,7 @@ internal object Feedback {
     val draft get() = FeedbackDraft(message, subject, kind, email, pictures.map { it.jpeg })
     val sending get() = phase is Phase.Sending
 
-    /** A new form, with Hex's own window as it was just now when there is one. */
+    /** A new form, with Tdy's own window as it was just now when there is one. */
     fun start(screen: String, window: Picture?) {
         this.screen = screen
         kind = FeedbackKind.Other; subject = ""; message = ""; email = ""; tried = false
@@ -118,8 +118,8 @@ internal object Feedback {
             model, context.resources.configuration.locales[0].toLanguageTag(), metadata)
     }
 
-    /** A random UUID in Hex's own preferences, made the first time a send with an email needs it. Never a
-     * hardware or advertising id; not backed up (allowBackup is off), and uninstalling Hex removes it. */
+    /** A random UUID in Tdy's own preferences, made the first time a send with an email needs it. Never a
+     * hardware or advertising id; not backed up (allowBackup is off), and uninstalling Tdy removes it. */
     private fun installId(context: Context): String {
         val prefs = context.getSharedPreferences("feedback", Context.MODE_PRIVATE)
         prefs.getString("install_id", null)?.let { return it }
@@ -132,10 +132,10 @@ internal object Feedback {
         appendLine("Authorization: Bearer <report key>")
         request.headers.forEach { (name, value) -> appendLine("$name: $value") }
         appendLine("part payload (application/json, ${request.payload.toByteArray().size} bytes): ${request.payload}")
-        pictures.forEachIndexed { n, it -> appendLine("part screenshot hex-${n + 1}.jpg (image/jpeg, ${it.jpeg.size} bytes, ${it.width}×${it.height}${if (it.window) ", Hex's window" else ""})") }
+        pictures.forEachIndexed { n, it -> appendLine("part screenshot tdy-${n + 1}.jpg (image/jpeg, ${it.jpeg.size} bytes, ${it.width}×${it.height}${if (it.window) ", Tdy's window" else ""})") }
     }
 
-    /** Hex's own window, drawn just before the form opens: never the whole screen, the keyboard or another app.
+    /** Tdy's own window, drawn just before the form opens: never the whole screen, the keyboard or another app.
      * Each of [hide] is painted over with an empty card first, with its corner radius (Home's dictation result and,
      * with Labs › Keyboard › Test keyboard on Home, what was typed there), so no transcript leaves the phone. */
     fun captureWindow(activity: Activity, hide: List<Pair<RectF, Float>>, done: (Picture?) -> Unit) {

@@ -8,8 +8,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Labs › Keyboard › Hardware keyboard: when Hex shows its strip instead of letting Android hide the input view while
- * a Bluetooth or USB keyboard is attached, and which of its keys are Hex's own (Ctrl+Space dictates, letters and spaces
+/** Labs › Keyboard › Hardware keyboard: when Tdy shows its strip instead of letting Android hide the input view while
+ * a Bluetooth or USB keyboard is attached, and which of its keys are Tdy's own (Ctrl+Space dictates, letters and spaces
  * are typed through the model, every other key stays the app's). */
 class HardwareKeyboardTest {
     @Test fun aPhysicalKeyboardIsAnythingButTheSoftKeyboardsOwn() {
@@ -62,11 +62,11 @@ class HardwareKeyboardTest {
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_V, KeyEvent.META_CTRL_ON, 'v'.code))
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_Z, KeyEvent.META_META_ON, 'z'.code))
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_X, KeyEvent.META_ALT_ON, 'x'.code))
-        // Ctrl+Backspace deletes a word in the app, not one letter through Hex.
+        // Ctrl+Backspace deletes a word in the app, not one letter through Tdy.
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_DEL, KeyEvent.META_CTRL_ON, 0))
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_VOLUME_UP, 0, 0))
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_F1, 0, 0))
-        // A lone surrogate is half an emoji: it is the app's, never a "letter" Hex composes.
+        // A lone surrogate is half an emoji: it is the app's, never a "letter" Tdy composes.
         assertEquals(Action.Pass, HardwareKeyboard.action(KeyEvent.KEYCODE_UNKNOWN, 0, 0xd83d))
     }
 

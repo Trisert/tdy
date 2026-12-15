@@ -18,15 +18,15 @@ import ly.anoma.hex.words.StrictJson
 internal object ImportedWords {
     /** The most a file (or a ZIP's word list) may be. */
     const val MAX_BYTES = 16 * 1024 * 1024
-    /** The most words Hex keeps. */
+    /** The most words Tdy keeps. */
     const val LIMIT = 50_000
 
-    /** What one import did: words new to Hex, words it already had, and new words left out because the
+    /** What one import did: words new to Tdy, words it already had, and new words left out because the
      * list was full. */
     data class Result(val words: List<String>, val added: Int, val already: Int, val full: Int)
 
     /** The words in a SwiftKey export: its ZIP, its JSON, or a plain list. Null when the file holds none
-     * Hex can read (an empty list, a ZIP without `sync_words.json`, malformed JSON). */
+     * Tdy can read (an empty list, a ZIP without `sync_words.json`, malformed JSON). */
     fun parse(bytes: ByteArray): List<String>? = if (isZip(bytes)) zip(bytes) else text(bytes)
 
     private fun isZip(bytes: ByteArray) = bytes.size >= 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
@@ -75,7 +75,7 @@ internal object ImportedWords {
     // A list's other columns (counts, dates) are not words, so whatever splits them apart doesn't matter.
     private fun plain(text: String) = text.split(Regex("[\\s,;]+")).mapNotNull { word(it) }
 
-    /** The word as Hex keeps it (a curly apostrophe made straight), or null when it isn't a single word. */
+    /** The word as Tdy keeps it (a curly apostrophe made straight), or null when it isn't a single word. */
     fun word(text: String): String? {
         val w = text.replace('\u2019', '\'')
         if (w.length !in 2..TypingWord.MAX_LENGTH || w.any { !it.isLetter() && it != '\'' }) return null

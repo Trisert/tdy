@@ -39,7 +39,7 @@ internal val hexTypography = Typography().run {
     )
 }
 
-// Android supplies missing script/emoji glyphs; all Hex-owned Latin labels use the same resource.
+// Android supplies missing script/emoji glyphs; all Tdy-owned Latin labels use the same resource.
 // One typeface per weight: fontVariationSettings on each label made a new native typeface every time the keys
 // were drawn, and the keyboard's native memory grew with each field it opened in.
 private val interWeights = HashMap<Int, Typeface>()

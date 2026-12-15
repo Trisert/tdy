@@ -3,7 +3,7 @@ package ly.anoma.hex.words
 import java.text.Normalizer
 import java.util.Locale
 
-/** The Hex words file's text rules (docs/specs/hex-words.md, "Cleaning text"), the same on every platform:
+/** The Tdy words file's text rules (docs/specs/hex-words.md, "Cleaning text"), the same on every platform:
  * Unicode NFC, the exact White_Space set (never Java's own test, which leaves out U+00A0 and adds
  * U+001C–U+001F), code points rather than UTF-16 units, and a key lowercased with [Locale.ROOT] then with
  * every final sigma made σ. */

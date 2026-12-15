@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Svenska as iPhone Hex has it: Apple's "QWERTY-Swedish-Finnish" rows, å ending row 1 and ö ä row 2, Apple's
+/** Svenska as iPhone Tdy has it: Apple's "QWERTY-Swedish-Finnish" rows, å ending row 1 and ö ä row 2, Apple's
  * Swedish long-press options held on the letters, dictated as Whisper's "sv", and no typing model yet. */
 class SwedishLayoutTest {
     private fun page(language: Spoken) =

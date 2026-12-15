@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The strip's menu key sits right beside the Hex key, so an arrow on it reads as pointing at the Hex key, and
+/** The strip's menu key sits right beside the Tdy key, so an arrow on it reads as pointing at the Tdy key, and
  * a tap meant for the menu starts a dictation instead (#3189). */
 class MenuKeyLabelTest {
     private fun labels(): Map<String, String> =

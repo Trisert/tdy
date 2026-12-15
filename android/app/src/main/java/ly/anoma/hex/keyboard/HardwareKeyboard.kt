@@ -5,40 +5,40 @@ import android.view.KeyEvent
 
 /**
  * Labs › Keyboard › Hardware keyboard, off by default: with a Bluetooth or USB keyboard attached Android hides the
- * whole input view, the mic and the strip with it, and every key goes straight to the app, so Hex never sees what is
+ * whole input view, the mic and the strip with it, and every key goes straight to the app, so Tdy never sees what is
  * typed ([android.inputmethodservice.InputMethodService.onEvaluateInputViewShown] answers false while a physical
  * keyboard is connected and the on-screen keyboard is not asked for).
  *
- * On, Hex answers with its strip instead, without the keys: the mic, the recording bar and the suggestions, at the
+ * On, Tdy answers with its strip instead, without the keys: the mic, the recording bar and the suggestions, at the
  * strip's height. Ctrl+Space starts or stops a dictation, and [action] sorts a physical keyboard's keys: which are
- * Hex's own, and which stay the app's.
+ * Tdy's own, and which stay the app's.
  *
  * Android's own "Show on-screen keyboard with a hardware keyboard" setting wins: with it on the full keyboard already
- * stays up, so Hex only reads the physical keys and never takes the keys away. Some makers (Samsung's keyboards,
+ * stays up, so Tdy only reads the physical keys and never takes the keys away. Some makers (Samsung's keyboards,
  * some foldable docks) report `hardKeyboardHidden` differently or keep their own on-screen keyboard switch, so the
  * strip can arrive late or not at all; nothing is read while the lab is off.
  */
 internal object HardwareKeyboard {
-    /** What a key press on a physical keyboard is: Hex's own, or the app's. */
+    /** What a key press on a physical keyboard is: Tdy's own, or the app's. */
     enum class Action { Dictate, Type, Delete, Finish, Pass }
 
     /** Whether a physical keyboard is attached: Android lists keys that are not the soft keyboard's own. */
     fun attached(keyboard: Int) = keyboard != Configuration.KEYBOARD_NOKEYS
 
     /**
-     * Whether Hex shows its strip in place of the input view Android would hide: the lab is on, a keyboard is
+     * Whether Tdy shows its strip in place of the input view Android would hide: the lab is on, a keyboard is
      * attached and not folded away, and the person has not asked Android to keep the on-screen keyboard up with it
      * (that setting is theirs, and the keys stay exactly as they were).
      */
     fun strip(lab: Boolean, keyboard: Int, hardKeyboardHidden: Int, showImeWithHardKeyboard: Boolean) =
         lab && attached(keyboard) && hardKeyboardHidden == Configuration.HARDKEYBOARDHIDDEN_NO && !showImeWithHardKeyboard
 
-    /** Whether a key starts or stops a dictation: Ctrl+Space, the chord a physical keyboard has to spare (Hex's
+    /** Whether a key starts or stops a dictation: Ctrl+Space, the chord a physical keyboard has to spare (Tdy's
      * desktop shortcut too). */
     fun dictates(keyCode: Int, metaState: Int) =
         keyCode == KeyEvent.KEYCODE_SPACE && ctrl(metaState) && metaState and (KeyEvent.META_ALT_ON or KeyEvent.META_META_ON) == 0
 
-    /** [keyCode] with [metaState] and [unicodeChar] as Android reports it: what Hex does with it. */
+    /** [keyCode] with [metaState] and [unicodeChar] as Android reports it: what Tdy does with it. */
     fun action(keyCode: Int, metaState: Int, unicodeChar: Int): Action = when {
         dictates(keyCode, metaState) -> Action.Dictate
         keyCode == KeyEvent.KEYCODE_DEL -> if (chords(metaState)) Action.Pass else Action.Delete
@@ -50,7 +50,7 @@ internal object HardwareKeyboard {
         else -> Action.Pass
     }
 
-    /** Ctrl, Alt or Meta (the Windows or Command key) with a key: a shortcut for the app, never a character Hex types
+    /** Ctrl, Alt or Meta (the Windows or Command key) with a key: a shortcut for the app, never a character Tdy types
      * itself. AltGr arrives as the character it makes, so the Sym modifier alone is no shortcut. */
     private fun chords(metaState: Int) = metaState and (KeyEvent.META_CTRL_ON or KeyEvent.META_ALT_ON or
         KeyEvent.META_META_ON) != 0

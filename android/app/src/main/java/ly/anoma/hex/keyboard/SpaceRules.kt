@@ -1,6 +1,6 @@
 package ly.anoma.hex.keyboard
 
-/** Where spaces go, as Gboard puts them (black box, Pixel 8 emulator, API 36), and iPhone Hex where
+/** Where spaces go, as Gboard puts them (black box, Pixel 8 emulator, API 36), and iPhone Tdy where
  * Gboard differs for the worse. */
 internal object SpaceRules {
     /** Two spaces this close together after a word become ". " (Gboard: 0.87 s did, 1.07 s didn't). */
@@ -9,7 +9,7 @@ internal object SpaceRules {
     /** Marks that take the space a picked suggestion typed ("Hello" picked, then "," gives "Hello,"). */
     const val CLAUSE_MARKS = ",.!?;:)"
 
-    /** What goes against the word before rather than after a space a pick held (iPhone Hex's joiners).
+    /** What goes against the word before rather than after a space a pick held (iPhone Tdy's joiners).
      * The closing typographic quote and apostrophe (Labs › Keyboard › Smart quotes) join as their
      * straight forms do; the opening forms never do, so a long-pressed “ keeps the space before it. */
     const val JOINERS = ",.!?;:)]}'-/\"»…’”"
@@ -43,7 +43,7 @@ internal object SpaceRules {
         before[before.length - 2].let { it.isLetterOrDigit() }
 
     /** Whether the text after the cursor already separates the word before it from what follows: a
-     * space (not a line break) or a closing mark. A picked word then holds its space (iPhone Hex
+     * space (not a line break) or a closing mark. A picked word then holds its space (iPhone Tdy
      * #2214): Gboard steps over the space instead, and a word typed next joins the one after it. */
     fun separates(after: String?): Boolean {
         val first = after?.firstOrNull() ?: return false

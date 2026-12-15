@@ -70,7 +70,7 @@ internal class SpeechEnd(private val quietMs: Int, private val waitMs: Int, priv
 }
 
 /** A microphone's own noise never reads exactly 0, so this long a run of nothing but zero samples, before any other,
- * means the phone muted the capture (Samsung's Modes and Routines when Hex isn't allowed, Android's microphone access
+ * means the phone muted the capture (Samsung's Modes and Routines when Tdy isn't allowed, Android's microphone access
  * switch): the recorder starts and reports recording, but every buffer is silence. */
 internal const val SILENCED_MS = 1000
 
@@ -122,11 +122,11 @@ internal class DictationTimes(val place: DictationPlace, val recordedMs: Long, v
                               val decodeEndedMs: Long, val insertedMs: Long?, val cpuMs: Long, val timings: LongArray?,
                               val ran: RanOn = RanOn.Standard, val threads: Int = 0, val choice: LanguageChoice? = null)
 
-/** Held in memory only, so it goes when Hex's process ends; Home and the keyboard share the process. */
+/** Held in memory only, so it goes when Tdy's process ends; Home and the keyboard share the process. */
 internal val lastDictation = MutableStateFlow<DictationTimes?>(null)
 
 // The IME calls start/finish/cancel on the main thread. One worker records, another transcribes,
-// so a dictation can start while the one before is still transcribing (as desktop Hex queues
+// so a dictation can start while the one before is still transcribing (as desktop Tdy queues
 // them); results are inserted in the order they were spoken. Every posted result belongs to its
 // original ticket, including failures.
 internal class MicCapture(
@@ -175,8 +175,8 @@ internal class MicCapture(
         var failed = false
     }
     private val main = Handler(Looper.getMainLooper())
-    private val recorder = Executors.newSingleThreadExecutor { Thread(it, "Hex dictation") }
-    private val transcriber = Executors.newSingleThreadExecutor { Thread(it, "Hex transcription") }
+    private val recorder = Executors.newSingleThreadExecutor { Thread(it, "Tdy dictation") }
+    private val transcriber = Executors.newSingleThreadExecutor { Thread(it, "Tdy transcription") }
     /** The dictation holding the microphone. */
     private var active: Ticket? = null
     /** Dictations that stopped recording, oldest first, until their text is inserted. */
@@ -190,7 +190,7 @@ internal class MicCapture(
 
     /** [field]: the keyboard's number for the field it is spoken in, handed back with the text. [end]: the recording
      * also stops by itself once the speech ends (null: only ✓ or the 1-minute stop end it). [audio]: the context the
-     * microphone is opened with, so Android counts it for the app that asked (null: Hex's own). */
+     * microphone is opened with, so Android counts it for the app that asked (null: Tdy's own). */
     fun start(options: SpeechOptions, field: Int = 0, end: SpeechEnd? = null, audio: Context? = null) {
         if (active != null) return
         val ticket = Ticket(options, field, end, audio)
@@ -207,7 +207,7 @@ internal class MicCapture(
             try {
                 record(ticket)
             } catch (_: SecurityException) {
-                complete(ticket, "Allow the microphone in Hex", failed = true)
+                complete(ticket, "Allow the microphone in Tdy", failed = true)
             } catch (_: Exception) {
                 complete(ticket, "Microphone unavailable. Try again.", failed = true)
             }
@@ -246,7 +246,7 @@ internal class MicCapture(
     /** Nothing recording or transcribing goes in: Next keyboard, Home or the Quick Settings sheet closing. A decode in progress stops too, or the next dictation's load and decode would wait for it. */
     fun cancel(sound: Boolean = false) {
         // Labs › Dictation sounds: the cancel sound only when the person discards a dictation (✕, Cancel, Home's pages)
-        // and something was discarded; Hex closing, the screen going off or a field going away discard silently.
+        // and something was discarded; Tdy closing, the screen going off or a field going away discard silently.
         // A recording counts once its start sound played, like the stop sound; a transcribing one already sounded both.
         val discarded = active?.takeIf { it.startSounded } ?: queue.firstOrNull()
         if (sound && discarded?.sounds == true) DictationSounds.play(SoundCue.Cancel)

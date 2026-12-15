@@ -16,13 +16,13 @@ import org.junit.Test
 
 class SignatureTest {
     @Test fun theSignatureIsAppendedOnceOnItsOwnLine() {
-        assertEquals("we ship friday\nSent from Hex",
+        assertEquals("we ship friday\nSent from Tdy",
             Signature.append("we ship friday", Signature.DEFAULT_TEXT, true))
-        assertEquals("we ship friday\n\nSent from Hex",
+        assertEquals("we ship friday\n\nSent from Tdy",
             Signature.append("we ship friday\n", Signature.DEFAULT_TEXT, true))
     }
     @Test fun aSavedSignatureIsTrimmedBeforeItIsAppended() {
-        assertEquals("hi\nSent from Hex", Signature.append("hi", "  Sent from Hex  ", true))
+        assertEquals("hi\nSent from Tdy", Signature.append("hi", "  Sent from Tdy  ", true))
     }
     @Test fun offAppendsNothing() {
         assertNull(Signature.append("we ship friday", Signature.DEFAULT_TEXT, false))
@@ -36,26 +36,26 @@ class SignatureTest {
         assertNull(Signature.append("we ship friday", "  \n\t ", true))
     }
     @Test fun textThatAlreadyEndsWithTheSignatureIsLeftAlone() {
-        assertNull(Signature.append("we ship friday\nSent from Hex", Signature.DEFAULT_TEXT, true))
-        assertNull(Signature.append("Sent from Hex", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("we ship friday\nSent from Tdy", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("Sent from Tdy", Signature.DEFAULT_TEXT, true))
         // A trailing space or newline after it still reads as signed.
-        assertNull(Signature.append("we ship friday\nSent from Hex\n", Signature.DEFAULT_TEXT, true))
+        assertNull(Signature.append("we ship friday\nSent from Tdy\n", Signature.DEFAULT_TEXT, true))
     }
     @Test fun aSignatureThatEndsALineOfProseIsStillAppended() {
-        val signature = "Hex"
-        assertEquals("I love Hex\nHex", Signature.append("I love Hex", signature, true))
-        assertEquals("we ship friday, Hex\nHex", Signature.append("we ship friday, Hex", signature, true))
-        assertEquals("Hex is the best\nHex", Signature.append("Hex is the best", signature, true))
+        val signature = "Tdy"
+        assertEquals("I love Tdy\nTdy", Signature.append("I love Tdy", signature, true))
+        assertEquals("we ship friday, Tdy\nTdy", Signature.append("we ship friday, Tdy", signature, true))
+        assertEquals("Tdy is the best\nTdy", Signature.append("Tdy is the best", signature, true))
     }
     @Test fun aSignatureAfterALineBreakIsLeftAlone() {
-        for (text in listOf("we ship friday\nSent from Hex", "we ship friday\n  Sent from Hex",
-            "we ship friday\r\nSent from Hex", "we ship friday\rSent from Hex", "\nSent from Hex")) {
+        for (text in listOf("we ship friday\nSent from Tdy", "we ship friday\n  Sent from Tdy",
+            "we ship friday\r\nSent from Tdy", "we ship friday\rSent from Tdy", "\nSent from Tdy")) {
             assertNull(text, Signature.append(text, Signature.DEFAULT_TEXT, true))
         }
     }
     @Test fun aSignatureMustBeOneLineOfAtMostTheLimit() {
         assertNull(Signature.textProblem(""))
-        assertNull(Signature.textProblem("Sent from Hex"))
+        assertNull(Signature.textProblem("Sent from Tdy"))
         assertEquals(Signature.Problem.Line, Signature.textProblem("two\nlines"))
         assertEquals(Signature.Problem.Line, Signature.textProblem("two\r\nlines"))
         assertNull(Signature.textProblem("x".repeat(Signature.MAX_CHARS)))
@@ -87,11 +87,11 @@ class SignatureTest {
         }
     }
     @Test fun onTheSameLineProseEndingWithTheSignatureIsSigned() {
-        // "thanks x" already ends the message with it, but an own-line "Hex" at the end of a sentence is not signed.
+        // "thanks x" already ends the message with it, but an own-line "Tdy" at the end of a sentence is not signed.
         assertNull(Signature.append("thanks x", "x", true, true))
-        assertNull(Signature.append("I love Hex", "Hex", true, true))
-        assertEquals("I love Hex\nHex", Signature.append("I love Hex", "Hex", true))
-        assertNull(Signature.append("we ship friday, Hex", "Hex", true, true))
+        assertNull(Signature.append("I love Tdy", "Tdy", true, true))
+        assertEquals("I love Tdy\nTdy", Signature.append("I love Tdy", "Tdy", true))
+        assertNull(Signature.append("we ship friday, Tdy", "Tdy", true, true))
     }
 }
 
@@ -245,9 +245,9 @@ class FastEnglishRoutingTest {
         assertTrue(models.standardGot.isEmpty())
     }
     @Test fun customVocabularyKeepsTheRouteAndTodaysPrompt() {
-        assertEquals(Engine.English, engineFor(options(vocabulary = listOf("Anomaly", "Hex"))))
+        assertEquals(Engine.English, engineFor(options(vocabulary = listOf("Anomaly", "Tdy"))))
         // Today's model gets the same initial prompt as before; the faster one gets the terms themselves.
-        assertEquals("Anomaly, Hex", whisperPrompt(listOf("Anomaly", "Hex")))
+        assertEquals("Anomaly, Tdy", whisperPrompt(listOf("Anomaly", "Tdy")))
         assertNull(whisperPrompt(emptyList()))
     }
     @Test fun aMinuteLongDictationIsDecodedWholeAndKeepsItsNote() {
@@ -337,7 +337,7 @@ class SentenceEndsTest {
 
 // Faster English dictation: SpokenNumbers writes the numbers its model says in words in digits, as the iPhone does.
 // The cases are the iPhone's (ios/HEXMobileTests/TranscriptCleanupTests.swift) and sentences the faster model wrote on
-// Hex's clips, each with what the iPhone's rules write. Kept here with the other faster-English cases until they have
+// Tdy's clips, each with what the iPhone's rules write. Kept here with the other faster-English cases until they have
 // a file of their own.
 class SpokenNumbersTest {
     private fun assertWritten(cases: List<Pair<String, String>>, terms: List<String> = emptyList()) {
@@ -480,7 +480,7 @@ class SpokenNumbersTest {
             "Two to three hundred people.", "One or two hundred people.",
         ))
     }
-    /** What the faster model wrote on Hex's clips. */
+    /** What the faster model wrote on Tdy's clips. */
     @Test fun sentencesFromHexsClips() {
         assertWritten(listOf(
             "The ticket costs twenty five dollars, and parking is another eight dollars and fifty cents." to
@@ -714,7 +714,7 @@ class ModelChoiceTest {
         val decided = run(english(20) + slow(5))
         assertEquals(OpenAction.TurnOnAndDownload, ModelChoice.whenOpened(labOn = true, state = decided, fastEnglish = false,
             offByHand = false, installed = false, downloading = false))
-        // Back in Hex after a restart, a stopped download or one still waiting for Wi-Fi: asked again (it still waits).
+        // Back in Tdy after a restart, a stopped download or one still waiting for Wi-Fi: asked again (it still waits).
         assertEquals(OpenAction.Download, ModelChoice.whenOpened(labOn = true, state = decided, fastEnglish = true,
             offByHand = false, installed = false, downloading = false))
         assertEquals(OpenAction.Nothing, ModelChoice.whenOpened(labOn = true, state = decided, fastEnglish = true,

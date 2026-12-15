@@ -71,7 +71,7 @@ import ly.anoma.hex.updates.Updates
 /** Dictation's notes arrive from MicCapture as English sentences: the ones a person sees, in the phone's
  * language (one not listed here shows as it is). */
 internal fun Context.speechNote(note: String?) = when (note) {
-    "Allow the microphone in Hex" -> getString(R.string.keyboard_hint_microphone)
+    "Allow the microphone in Tdy" -> getString(R.string.keyboard_hint_microphone)
     "Microphone unavailable. Try again." -> getString(R.string.keyboard_note_microphone)
     "Couldn’t transcribe. Try again." -> getString(R.string.keyboard_note_transcribe)
     "No speech heard" -> getString(R.string.keyboard_note_no_speech)
@@ -101,7 +101,7 @@ class HexKeyboard : InputMethodService() {
     /** The bar's mode, asked only while the lab is on: with it off the system query never runs. */
     private fun voiceOnly(subtype: InputMethodSubtype? = null) =
         feedback.voiceOnly && VoiceOnly.shows(true, subtype?.mode ?: subtypeMode())
-    /** Labs › Keyboard › Voice bar from the Hex menu: the menu's Voice only collapsed the keys for this showing. */
+    /** Labs › Keyboard › Voice bar from the Tdy menu: the menu's Voice only collapsed the keys for this showing. */
     private var collapsed = false
     /** What the input view should be: null for the keys, false for the voice subtype's bar, true for the collapsed bar.
      * The voice subtype's bar wins, and a password field always gets its keys. */
@@ -133,7 +133,7 @@ class HexKeyboard : InputMethodService() {
         preferences.spoken)?.layoutCode
     // Android's personal dictionary is read off the main thread, and again whenever it changes.
     private val words = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue(),
-        { Thread(it, "Hex personal words") }, ThreadPoolExecutor.DiscardPolicy())
+        { Thread(it, "Tdy personal words") }, ThreadPoolExecutor.DiscardPolicy())
     private val dictionaryChanged = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             engine.personalWordsChanged()
@@ -197,7 +197,7 @@ class HexKeyboard : InputMethodService() {
     private var watchingClipboard = false
     /** Labs › Keyboard › Hardware keyboard: the view built is the strip without keys (or would be if it were built). */
     private var compactShown = false
-    /** The keys Hex took in [onKeyDown], so their lift goes with them. */
+    /** The keys Tdy took in [onKeyDown], so their lift goes with them. */
     private val taken = HashSet<Int>()
     private fun watchClipboard() {
         val watch = viewing && feedback.keyboardTools && bar == null
@@ -230,7 +230,7 @@ class HexKeyboard : InputMethodService() {
     // this process lives (none while nothing unpinned is kept), and a purge as the keyboard starts and each time it
     // shows. The timer counts only while the phone is awake and never sees a clock moved on, so the screen coming on and
     // a clock change purge too, listened for only while a text waits to expire. No alarm, no permission, nothing that
-    // keeps Hex running; if Android has stopped Hex, the next start purges.
+    // keeps Tdy running; if Android has stopped Tdy, the next start purges.
     private val expiry = Handler(Looper.getMainLooper())
     private val expire = Runnable { expireClips() }
     private val wakeOrClock = object : BroadcastReceiver() {
@@ -256,7 +256,7 @@ class HexKeyboard : InputMethodService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) registerReceiver(wakeOrClock, filter, RECEIVER_NOT_EXPORTED)
         else registerReceiver(wakeOrClock, filter)
     }
-    /** A text from the Hex menu's Clipboard page goes in as typed; never in a password field. */
+    /** A text from the Tdy menu's Clipboard page goes in as typed; never in a password field. */
     internal fun pasteCopied(text: String) {
         if (engine.secure) return
         if (currentInputConnection?.commitText(text, 1) == true) engine.pasted()
@@ -306,7 +306,7 @@ class HexKeyboard : InputMethodService() {
     override fun onCreateInputView(): View = inputView()
 
     /** Labs › Keyboard › Hardware keyboard: Android hides the whole input view (mic and strip included) while a
-     * physical keyboard is attached, so Hex answers with its strip instead. Any other case is Android's to decide. */
+     * physical keyboard is attached, so Tdy answers with its strip instead. Any other case is Android's to decide. */
     override fun onEvaluateInputViewShown(): Boolean = hardwareStrip() || super.onEvaluateInputViewShown()
 
     /** The same for Android's own second check: without it the keys stay hidden even when the input view says it
@@ -321,8 +321,8 @@ class HexKeyboard : InputMethodService() {
         resources.configuration.keyboard, resources.configuration.hardKeyboardHidden, showImeWithHardKeyboard())
 
     /** Android's "Show on-screen keyboard" while a physical keyboard is attached: on, the keys are the person's own
-     * choice and Hex only reads what is typed. Some makers keep this in their own settings; a read that fails is the
-     * off Hex needs. */
+     * choice and Tdy only reads what is typed. Some makers keep this in their own settings; a read that fails is the
+     * off Tdy needs. */
     private fun showImeWithHardKeyboard(): Boolean = try {
         // Settings.Secure.SHOW_IME_WITH_HARD_KEYBOARD, which the public SDK doesn't expose.
         Settings.Secure.getInt(contentResolver, "show_ime_with_hard_keyboard", 0) == 1
@@ -353,7 +353,7 @@ class HexKeyboard : InputMethodService() {
     /** The voice subtype, or its lab, changed under a shown or remembered view: swap it and start dictation.
      * [keepDictation]: collapsing or expanding the keys in the same field, so a dictation going on carries over. */
     private fun modeChanged(subtype: InputMethodSubtype? = null, keepDictation: Boolean = false) {
-        // The voice subtype's bar takes over: coming back to Hex's keyboard subtype shows the keys, not the collapsed bar.
+        // The voice subtype's bar takes over: coming back to Tdy's keyboard subtype shows the keys, not the collapsed bar.
         if (voiceOnly(subtype)) collapsed = false
         if (barKind(subtype) == bar?.collapsed) return
         if (view == null && bar == null) return // Nothing shown yet: onCreateInputView picks the mode.
@@ -383,7 +383,7 @@ class HexKeyboard : InputMethodService() {
         currentSubtype = newSubtype
         modeChanged(newSubtype)
     }
-    /** Labs › Keyboard › Key colors changed (tried in Hex's own settings, the keyboard may be showing): the keys are
+    /** Labs › Keyboard › Key colors changed (tried in Tdy's own settings, the keyboard may be showing): the keys are
      * built again in the new colours, at once unless a dictation is running; then the next showing has them. */
     private fun recolor() {
         val old = view ?: return
@@ -395,7 +395,7 @@ class HexKeyboard : InputMethodService() {
         viewing = true; watchClipboard()
     }
 
-    /** The field's type as Hex last started in it: an app can change it in place (restarting the same box). */
+    /** The field's type as Tdy last started in it: an app can change it in place (restarting the same box). */
     private var fieldType = 0 to 0
     private var fieldPackage: String? = null
     private var fieldId = 0
@@ -427,7 +427,7 @@ class HexKeyboard : InputMethodService() {
         val kind = barKind()
         if (kind != bar?.collapsed || (kind == null && view == null)) setInputView(inputView())
         bar?.takeIf { it.collapsed }?.let {
-            // The collapsed bar stays idle in a new field until its Hex key is tapped.
+            // The collapsed bar stays idle in a new field until its Tdy key is tapped.
             it.status(capture.phase, barText(capture.phase))
             viewing = true; watchClipboard()
             return
@@ -449,7 +449,7 @@ class HexKeyboard : InputMethodService() {
         if (typeChanged) view?.closeMenu(configure = false)
         engine.configureTyping()
         view?.status(capture.phase, idleHint())
-        // Hex Preview's update line (Play builds have none); never in a password field.
+        // Tdy Preview's update line (Play builds have none); never in a password field.
         Updates.keyboardShown(this, engine.secure) { view?.notice(it) }
         if (BuildConfig.DIAGNOSTICS) Diagnostics.keyboardShown(this, info.packageName, engine.secure) { view?.notice(it) }
         viewing = true
@@ -463,7 +463,7 @@ class HexKeyboard : InputMethodService() {
     }
 
     // Android 11's inline autofill suggestions (Labs › Keyboard › Password manager suggestions): the
-    // service builds the chips and fills the field when one is tapped; Hex asks for them and lays
+    // service builds the chips and fills the field when one is tapped; Tdy asks for them and lays
     // them out, and never reads one. Off, no request is made, so the system's own autofill dropdown
     // is exactly as before.
     /** A response's inflation still running when the strip moves on is dropped, not shown late. */
@@ -503,7 +503,7 @@ class HexKeyboard : InputMethodService() {
             .setMaxSuggestionCount(InlineAutofill.MAX)
             .build()
     }
-    /** The service's answer. A tap lets Android fill the field; Hex never reads a login, a code or
+    /** The service's answer. A tap lets Android fill the field; Tdy never reads a login, a code or
      * a card. The unpinned chips fill the scrolling row and the pinned ones sit at its edge. */
     override fun onInlineSuggestionsResponse(response: InlineSuggestionsResponse): Boolean {
         if (!feedback.passwordManagerSuggestions || barKind() != null) return false
@@ -529,11 +529,11 @@ class HexKeyboard : InputMethodService() {
         return true
     }
 
-    /** The strip's Paste tool: the editor's own paste, so Hex never reads the clipboard itself. */
+    /** The strip's Paste tool: the editor's own paste, so Tdy never reads the clipboard itself. */
     internal fun pasteClipboard() {
         if (!engine.secure && currentInputConnection?.performContextMenuAction(android.R.id.paste) == true) engine.pasted()
     }
-    /** The strip's Settings tool: Hex opens on its Keyboard page, not Home. */
+    /** The strip's Settings tool: Tdy opens on its Keyboard page, not Home. */
     internal fun openKeyboardSettings() = startActivity(Intent(this, MainActivity::class.java)
         .putExtra(MainActivity.EXTRA_PAGE, MainActivity.PAGE_KEYBOARD)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
@@ -569,7 +569,7 @@ class HexKeyboard : InputMethodService() {
             if (!added.add(key)) return@execute
             if (!PersonalDictionary.add(this, word, language)) { added.remove(key); return@execute }
             main.post {
-                // Another notice (Hex Preview's update line) keeps the line, and this one gives the strip back to its
+                // Another notice (Tdy Preview's update line) keeps the line, and this one gives the strip back to its
                 // suggestions after a few seconds if no key took it away first.
                 val strip = view ?: return@post
                 if (strip.shownNotice != null) return@post
@@ -582,7 +582,7 @@ class HexKeyboard : InputMethodService() {
         }
     }
     /** A swipe in a dictation language without a typing model types nothing: the strip names the language until typing
-     * starts, a tap or its ✕ (in place of Hex Preview's update line, which comes back in the next field). */
+     * starts, a tap or its ✕ (in place of Tdy Preview's update line, which comes back in the next field). */
     private fun swipeUnavailable() {
         val language = swipeUnreadableIn(feedback.layout, preferences.spoken) ?: return
         view?.notice(StripNotice(getString(R.string.keyboard_note_swipe, language), getString(R.string.keyboard_note_dismiss),
@@ -637,7 +637,7 @@ class HexKeyboard : InputMethodService() {
             SpeechPhase.Transcribing -> Unit
         }
     }
-    /** Labs › Keyboard › Voice bar from the Hex menu: the menu's Voice only collapses the keys into the bar in this
+    /** Labs › Keyboard › Voice bar from the Tdy menu: the menu's Voice only collapses the keys into the bar in this
      * field; the text, the cursor and the field stay, as does a dictation still transcribing. */
     internal fun collapseKeys() {
         if (!feedback.voiceBarFromMenu || engine.secure) return
@@ -660,7 +660,7 @@ class HexKeyboard : InputMethodService() {
         leaveVoiceOnly()
     }
     /** The bar is done: back to the keyboard that opened it, or Android's picker when there is none. A picker
-     * is not a leave (Hex is still up), so only ✕ asks again; its note never does. */
+     * is not a leave (Tdy is still up), so only ✕ asks again; its note never does. */
     private fun leaveVoiceOnly() {
         // The collapsed bar is the full keyboard's own: it stays, idle, for the next dictation.
         if (left || bar == null || bar?.collapsed == true || !isInputViewShown) return
@@ -707,7 +707,7 @@ class HexKeyboard : InputMethodService() {
         leaveVoiceOnly()
     }
     private fun insertSpoken(text: String, heard: String, options: SpeechOptions) {
-        // Read now, so a toggle or text changed while it transcribed applies to this dictation. Hex's own
+        // Read now, so a toggle or text changed while it transcribed applies to this dictation. Tdy's own
         // fields, such as Settings' practice box, never get the signature.
         val own = currentInputEditorInfo?.packageName == packageName
         val signed = if (own) null else Signature.append(text, preferences.signatureText, preferences.signature,
@@ -786,7 +786,7 @@ class HexKeyboard : InputMethodService() {
     }
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode == KeyEvent.KEYCODE_BACK && view?.searchingEmoji == true) { event.startTracking(); return true }
-        // Labs › Keyboard › Hardware keyboard: Ctrl+Space dictates and, in a field Hex can correct, letters, spaces and
+        // Labs › Keyboard › Hardware keyboard: Ctrl+Space dictates and, in a field Tdy can correct, letters, spaces and
         // marks are typed through its own model; every other key stays the app's. The lab off, no key is looked at.
         if (keysOfHardwareKeyboard()) {
             when (HardwareKeyboard.action(keyCode, event.metaState, event.unicodeChar)) {
@@ -822,10 +822,10 @@ class HexKeyboard : InputMethodService() {
         if (taken.remove(keyCode)) return true
         return super.onKeyUp(keyCode, event)
     }
-    /** A physical keyboard is attached and Labs › Keyboard › Hardware keyboard is on: its keys are Hex's to read. */
+    /** A physical keyboard is attached and Labs › Keyboard › Hardware keyboard is on: its keys are Tdy's to read. */
     private fun keysOfHardwareKeyboard(): Boolean = feedback.hardwareKeyboard &&
         HardwareKeyboard.attached(resources.configuration.keyboard)
-    /** Whether Hex types a physical key into the editor itself: a field the model reads words and corrections for, and
+    /** Whether Tdy types a physical key into the editor itself: a field the model reads words and corrections for, and
      * never under the voice bar, which has no text to type into. */
     private fun typesHardwareKeys() = bar == null && engine.hardwareTyping
     override fun onFinishInputView(finishingInput: Boolean) { leaveEditor(finishingInput); super.onFinishInputView(finishingInput) }
@@ -833,7 +833,7 @@ class HexKeyboard : InputMethodService() {
         field.finished(); fieldPackage = null; fieldId = 0
         leaveEditor(fieldGone = true); inField = false; super.onFinishInput()
     }
-    // The keyboard dismissed: the next showing has its keys again (Labs › Keyboard › Voice bar from the Hex menu), or
+    // The keyboard dismissed: the next showing has its keys again (Labs › Keyboard › Voice bar from the Tdy menu), or
     // the bar with Labs › Keyboard › Open as the voice bar on.
     override fun onWindowHidden() { leaveEditor(fieldGone = false); collapsed = opensCollapsed(); super.onWindowHidden() }
     // The speech model is a few hundred MB while loaded; give it back on memory pressure or background/hidden trim

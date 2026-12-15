@@ -7,7 +7,7 @@ import java.util.Locale
 
 /** Labs › Keyboard › Learn new words (#3020): which spelling you kept as typed joins Android's personal dictionary. */
 internal object LearnedWords {
-    /** Whether a kept word may be learned here: the lab on, in a field Hex may learn from that reads words with a model
+    /** Whether a kept word may be learned here: the lab on, in a field Tdy may learn from that reads words with a model
      * of its own (never a password, URL, `TYPE_NULL` or incognito field, nor a stand-in's keys). */
     fun allowed(lab: Boolean, secure: Boolean, exact: Boolean, keyEvents: Boolean, learns: Boolean, standIn: Boolean) =
         lab && !secure && !exact && !keyEvents && learns && !standIn
@@ -19,7 +19,7 @@ internal object LearnedWords {
      * must be in the typing model's alphabet ([spells]), as the personal dictionary is read back only in it: English's
      * has no accents, and German's, Spanish's, Bokmål's and Portuguese's no apostrophe. It starts and ends with a letter
      * ("users'" is a possessive, not a word), and a spelling on the never-suggest list ([blocked], given the lowercase
-     * spelling) is never learned: the personal dictionary would make Hex offer it. */
+     * spelling) is never learned: the personal dictionary would make Tdy offer it. */
     fun candidate(typed: String, before: String, spells: (Char) -> Boolean, knows: (String) -> Boolean,
                   blocked: (String) -> Boolean = { false }): String? {
         val word = typed.replace('\u2019', '\'')

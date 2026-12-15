@@ -30,12 +30,12 @@ import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-/** The strip above the keys, with the Hex mark at its trailing end where Gboard has its mic (its leading end
- * with Labs › Keyboard › Hex key on the left).
+/** The strip above the keys, with the Tdy mark at its trailing end where Gboard has its mic (its leading end
+ * with Labs › Keyboard › Tdy key on the left).
  * Idle it shows three suggestions (the likeliest, or the autocorrection in a small chip, in the
- * middle) or a hint and the Hex menu button. Dictating, the mark becomes ✓ and the strip becomes
+ * middle) or a hint and the Tdy menu button. Dictating, the mark becomes ✓ and the strip becomes
  * the recording bar: the dot waveform's well grows out of it, with ✕ beside ✓.
- * [compact] is Labs › Keyboard › Hardware keyboard's strip without keys: no Hex menu key, and no tools or emoji
+ * [compact] is Labs › Keyboard › Hardware keyboard's strip without keys: no Tdy menu key, and no tools or emoji
  * panel whose page the keys are needed for. */
 internal class StripView(context: Context, private val ime: HexKeyboard, private val host: KeyboardView,
                          private val compact: Boolean = false) : FrameLayout(context) {
@@ -58,7 +58,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     private val statusText = TextView(context)
     private val slotRow = LinearLayout(context)
     // Android's inline autofill suggestions (Labs › Keyboard › Password manager suggestions), in the
-    // slots' place while the service has any: its own chips, which Hex lays out and never reads.
+    // slots' place while the service has any: its own chips, which Tdy lays out and never reads.
     private val inlineArea = LinearLayout(context)
     private val inlineRow = HorizontalScrollView(context)
     private val inlineChips = LinearLayout(context)
@@ -71,7 +71,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     private var offered = arrayOfNulls<String>(3)
     private val menuKey = TextView(context)
     // The tools in the hint's place while the strip has nothing else to show (Labs › Keyboard ›
-    // Keyboard tools): emoji, paste, Hex's Keyboard settings and undo of the last autocorrection.
+    // Keyboard tools): emoji, paste, Tdy's Keyboard settings and undo of the last autocorrection.
     private val toolsRow = LinearLayout(context)
     private val toolEmoji = toolButton(R.drawable.ic_emoji, R.string.keyboard_emoji) { host.openEmoji() }
     private val toolPaste = toolButton(R.drawable.ic_paste, R.string.keyboard_tool_paste) { ime.pasteClipboard() }
@@ -83,13 +83,13 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     // tools and back. The tools stay until the suggestions change (typing, a pick, another field).
     private val toolsKey = toolButton(R.drawable.ic_tools, R.string.keyboard_tools_show) { toolsPinned = !toolsPinned; update() }
     private var toolsPinned = false
-    // Undo dictation, in the slots' place after a dictation (iPhone Hex's chip).
+    // Undo dictation, in the slots' place after a dictation (iPhone Tdy's chip).
     private val undoChip = TextView(context)
     private val undoBox = FrameLayout(context)
     private var undoing = false
     /** The hint line holds a dictation's note ("No speech heard", "Stopped at 1 minute"), not the idle hint. */
     private var noting = false
-    // A dismissible line in the hint's place (Hex Preview's update): it goes for this field once typing starts.
+    // A dismissible line in the hint's place (Tdy Preview's update): it goes for this field once typing starts.
     private val noticeRow = LinearLayout(context)
     private val noticeText = TextView(context)
     private val noticeClose = FrameLayout(context)
@@ -111,17 +111,17 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     private val spinner = ProgressBar(context, null, 0, android.R.style.Widget_Material_ProgressBar_Small)
 
     private var idle = true
-    /** Labs › Keyboard › Hex key on the left, as [placeHexKey] last laid the strip out. */
+    /** Labs › Keyboard › Tdy key on the left, as [placeHexKey] last laid the strip out. */
     private var hexKeyLeft = false
     private var reveal: ValueAnimator? = null
     private val holdHint = context.getString(R.string.keyboard_hint_hold)
     var hint = holdHint
         private set
-    /** The Hex menu replaces the keys. */
+    /** The Tdy menu replaces the keys. */
     var choosing = false
     val recording get() = !idle
 
-    // The Hex key: a tap dictates (✓ then finishes), a still hold of 350 ms is push to talk, and
+    // The Tdy key: a tap dictates (✓ then finishes), a still hold of 350 ms is push to talk, and
     // a slide of 10 dp opens the menu, as on iPhone. It stays mounted while it turns into ✓, so
     // a hold's own finger-up finishes the dictation it started.
     private var held = false
@@ -279,8 +279,8 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
         showIdle(true)
     }
 
-    /** The Hex key's end of the strip: the right, where Gboard has its mic, or the left with Labs › Keyboard ›
-     * Hex key on the left. ✕ sits beside it and the recording well grows out of it towards the other end; the
+    /** The Tdy key's end of the strip: the right, where Gboard has its mic, or the left with Labs › Keyboard ›
+     * Tdy key on the left. ✕ sits beside it and the recording well grows out of it towards the other end; the
      * idle row (hint, suggestions, menu key) keeps its order in the rest. The keyboard is always laid out
      * left to right, so start is the left. */
     fun placeHexKey() {
@@ -400,7 +400,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
         update()
     }
     /** Android's inline autofill suggestions in the slots' place: the service's own views, in its
-     * order, which Hex lays out and never reads. [unpinned] scroll and [pinned] stay at their edge.
+     * order, which Tdy lays out and never reads. [unpinned] scroll and [pinned] stay at their edge.
      * Two empty lists bring the slots and their words back; a note or notice still has the line to
      * itself, and the chips return after it. */
     fun inlineSuggestions(unpinned: List<View>, pinned: List<View>) {
@@ -420,7 +420,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
         }
     }
     fun update() {
-        // A dictation's note wins over the notice (Hex Preview's update line), which returns with the idle hint:
+        // A dictation's note wins over the notice (Tdy Preview's update line), which returns with the idle hint:
         // after typing, a tap or the next dictation.
         val spoken = idle && !choosing && noting
         val noted = idle && !choosing && notice != null && !spoken
@@ -443,7 +443,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             busy = busy, secure = { ime.engine.secure },
             emoji = { !compact && ime.engine.emojiAvailable }, canUndo = { ime.engine.canUndoAutocorrection },
             clipboard = { ime.hasClipboard() }, history = { ime.feedback.clipboardHistory })
-            // The strip without keys has no page for the clipboard history (it opens the Hex menu's page).
+            // The strip without keys has no page for the clipboard history (it opens the Tdy menu's page).
             .filter { !compact || it != StripTool.Clipboard }
         noticeRow.visibility = if (noted) VISIBLE else GONE
         undoBox.visibility = if (undo) VISIBLE else GONE
@@ -536,8 +536,8 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
     fun prepare(phase: SpeechPhase, hint: String) { this.hint = hint; idle = phase == SpeechPhase.Idle }
     fun setLevel(value: Float) = scope.push(value)
 
-    /** Idle: suggestions and the Hex mark. Dictating: the mark is ✓ and the well grows out of it, leftwards (or
-     * rightwards with the Hex key on the left). */
+    /** Idle: suggestions and the Tdy mark. Dictating: the mark is ✓ and the well grows out of it, leftwards (or
+     * rightwards with the Tdy key on the left). */
     private fun showIdle(idle: Boolean) {
         reveal?.cancel(); reveal = null
         idleRow.visibility = if (idle) VISIBLE else GONE

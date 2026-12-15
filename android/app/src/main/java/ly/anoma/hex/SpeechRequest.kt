@@ -28,10 +28,10 @@ import ly.anoma.hex.speech.SpeechPhase
 import ly.anoma.hex.speech.SpeechPreferences
 import ly.anoma.hex.speech.keepAwake
 
-/** Labs › Keyboard › Answer apps' speech requests: Hex answers Android's standard speech request
+/** Labs › Keyboard › Answer apps' speech requests: Tdy answers Android's standard speech request
  * (`RecognizerIntent.ACTION_RECOGNIZE_SPEECH`), which SwiftKey's mic sends when Google's voice typing isn't used, with
  * [SpeechRequestActivity]. The lab is that activity's enabled state, off in the manifest: while it is off Android never
- * lists Hex as a speech app, and no setting can disagree with what Android offers. */
+ * lists Tdy as a speech app, and no setting can disagree with what Android offers. */
 internal object SpeechRequests {
     private fun component(context: Context) = ComponentName(context, SpeechRequestActivity::class.java)
 

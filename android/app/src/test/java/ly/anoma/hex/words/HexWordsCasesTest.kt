@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 import java.math.BigDecimal
 
-/** The Hex words file's shared cases (tests/fixtures/hex-words, a test resource folder in build.gradle.kts):
+/** The Tdy words file's shared cases (tests/fixtures/hex-words, a test resource folder in build.gradle.kts):
  * every read case, and every merge and write case for a phone, run against Android's reader, merger and writer,
  * plus the writer's output checked against hex-words.schema.json. */
 class HexWordsCasesTest {
@@ -141,7 +141,7 @@ class HexWordsCasesTest {
     /** The cross-check's Android sample (hex-words-crosscheck/README.md), written to build/hexwords/android.hexwords
      * to compare with expected.json's apps.android.file. */
     @Test fun crossCheckSampleExport() {
-        val written = WordsWriter.phone("0.2.2", listOf("Hex", "Zoë", "שלום"),
+        val written = WordsWriter.phone("0.2.2", listOf("Tdy", "Zoë", "שלום"),
             listOf(WordReplacement("toda", "תודה"), WordReplacement("open code", "OpenCode")), emptyList(), false)
         checkWritten("android sample", written, fixture("hex-words.schema.json"))
         assertEquals(emptyList<WordsSkip>(), written.notExported)

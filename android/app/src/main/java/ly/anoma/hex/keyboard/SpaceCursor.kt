@@ -9,8 +9,8 @@ import kotlin.math.sign
  * along the line at once, one character after [start] of travel and one more each [step]; a press
  * that lifts within [QUICK_MS] types a space however far it drifted (Gboard: 150 ms always, 200 ms
  * for short drifts), and so does any press that never
- * moved the cursor. Only Hex's long press differs: held still, it opens the dictation-language menu, or with
- * Labs › Keyboard › Hold space to move the cursor it becomes a trackpad ([hold]), as iPhone Hex's space bar. */
+ * moved the cursor. Only Tdy's long press differs: held still, it opens the dictation-language menu, or with
+ * Labs › Keyboard › Hold space to move the cursor it becomes a trackpad ([hold]), as iPhone Tdy's space bar. */
 internal class SpaceGesture(private val start: Float, private val step: Float, private val stillSlop: Float) {
     companion object { const val QUICK_MS = 180L }
     var sliding = false
@@ -39,7 +39,7 @@ internal class SpaceGesture(private val start: Float, private val step: Float, p
     fun characters(distance: Float) = if (distance < start) 0 else ((distance - start) / step).toInt() + 1
 
     /** The press was held still past the hold delay: the bar is a trackpad from where the finger is now, as iPhone
-     * Hex's (one character each [step], no [start] to travel first), and lifting types nothing, moved or not. */
+     * Tdy's (one character each [step], no [start] to travel first), and lifting types nothing, moved or not. */
     fun hold() { held = true; sliding = true; originX = lastX }
 
     /** Still enough for a long press to mean the menu. */

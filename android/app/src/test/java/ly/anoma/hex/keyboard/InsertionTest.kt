@@ -568,7 +568,7 @@ class InsertionTest {
         assertEquals(DictationLanguage.English, DictationLanguage.automatic(null, listOf("ja")))
     }
     @Test fun automaticListensForTheKeyboardsAndThePhonesLanguages() {
-        // The keyboard's language first, then the phone's other languages Hex dictates, then the last one picked by hand.
+        // The keyboard's language first, then the phone's other languages Tdy dictates, then the last one picked by hand.
         assertEquals(listOf(DictationLanguage.English, DictationLanguage.Spanish),
             DictationLanguage.candidates(DictationLanguage.English, listOf("en", "es"), null))
         assertEquals(listOf(DictationLanguage.Spanish, DictationLanguage.English),
@@ -578,7 +578,7 @@ class InsertionTest {
         // At most three, the pick last.
         assertEquals(listOf(DictationLanguage.English, DictationLanguage.Spanish, DictationLanguage.German),
             DictationLanguage.candidates(DictationLanguage.English, listOf("es", "de", "fr"), DictationLanguage.Italian))
-        // Bokmål and Nynorsk are one; Danish and languages Hex doesn't dictate never count.
+        // Bokmål and Nynorsk are one; Danish and languages Tdy doesn't dictate never count.
         assertEquals(listOf(DictationLanguage.English, DictationLanguage.Norwegian),
             DictationLanguage.candidates(DictationLanguage.English, listOf("nb", "nn", "da", "ja"), null))
         // One language: nothing to choose among, so dictation runs as it does with the lab off.
@@ -648,12 +648,12 @@ class InsertionTest {
     @Test fun setupSaysWhichLanguageAutomaticDictatesAndWhy() {
         fun phone(vararg tags: String) = phoneLanguage(null, null, tags.map { Locale.forLanguageTag(it) })
         assertEquals(PhoneLanguage(DictationLanguage.English), phone("en-US"))
-        // Two languages Hex dictates: the first, the other a hold of the space bar away.
+        // Two languages Tdy dictates: the first, the other a hold of the space bar away.
         assertEquals(PhoneLanguage(DictationLanguage.Portuguese, others = listOf(DictationLanguage.English)), phone("pt-BR", "en-US", "pt-PT"))
-        // A first language Hex can't dictate is named in itself; Automatic takes the next one it can.
+        // A first language Tdy can't dictate is named in itself; Automatic takes the next one it can.
         assertEquals(PhoneLanguage(DictationLanguage.German, "日本語"), phone("ja-JP", "de-DE"))
         assertEquals(PhoneLanguage(DictationLanguage.English, "中文"), phone("zh-CN"))
-        // The phone's own list, whatever Hex's App language: English only, with Hex in 中文, is English, said as such.
+        // The phone's own list, whatever Tdy's App language: English only, with Tdy in 中文, is English, said as such.
         assertEquals(PhoneLanguage(DictationLanguage.English), phone("en-US"))
         assertEquals(PhoneLanguage(DictationLanguage.English, "Dansk"), phone("da-DK", "en-US"))
         assertEquals(PhoneLanguage(DictationLanguage.Portuguese, others = listOf(DictationLanguage.English)), phone("pt-BR", "en-US"))
@@ -820,7 +820,7 @@ class InsertionTest {
     @Test fun feedbackWithAnEmailSendsItAndTheInstallId() {
         val draft = FeedbackDraft(" It \"froze\"\n", subject = "[test] Hi", kind = FeedbackKind.Problem, email = " a@b.co ")
         assertEquals("""{"subject":"[test] Hi","message":"It \"froze\"","category":"bug","email":"a@b.co","install_id":"id-1",""" +
-            """"app":{"name":"Hex","version":"0.2.2","build":"5"},"device":{"platform":"android","os":"Android 16",""" +
+            """"app":{"name":"Tdy","version":"0.2.2","build":"5"},"device":{"platform":"android","os":"Android 16",""" +
             """"model":"Google Pixel 9","locale":"en-US"},"metadata":{"screen":"Home","channel":"play"}}""",
             FeedbackRequest(draft, feedbackContext, installId = { "id-1" }).payload)
     }
@@ -848,8 +848,8 @@ class InsertionTest {
             installId = { "" }, idempotencyKey = "k", boundary = "b")
         val body = String(request.body, Charsets.ISO_8859_1)
         assertEquals("--b\r\nContent-Disposition: form-data; name=\"payload\"\r\nContent-Type: application/json\r\n\r\n${request.payload}\r\n" +
-            "--b\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"hex-1.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n\u0001\u0002\r\n" +
-            "--b\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"hex-2.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n\u0003\r\n--b--\r\n", body)
+            "--b\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"tdy-1.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n\u0001\u0002\r\n" +
+            "--b\r\nContent-Disposition: form-data; name=\"screenshot\"; filename=\"tdy-2.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n\u0003\r\n--b--\r\n", body)
         assertEquals(mapOf("Content-Type" to "multipart/form-data; boundary=b", "Idempotency-Key" to "k", "Accept" to "application/json"), request.headers)
     }
     @Test fun feedbackRetriesOnlyWhatBellhopSaysToRetry() {
@@ -931,7 +931,7 @@ class InsertionTest {
         }
     }
 
-    // Keyboard › Swipe typing: where a swiped word's space goes (Gboard's, and iPhone Hex's where Gboard says nothing).
+    // Keyboard › Swipe typing: where a swiped word's space goes (Gboard's, and iPhone Tdy's where Gboard says nothing).
     @Test fun aSwipedWordGetsASpaceBeforeItUnlessTheTextOpensOne() {
         assertFalse(SwipeText.needsSpace(null))
         assertFalse(SwipeText.needsSpace(""))
@@ -1012,7 +1012,7 @@ class InsertionTest {
         field.started(app = "ai.x.grok")
         assertEquals("ai.x.grok", field.appOf(spoken))
         assertTrue(DictationField.offersKept(field.appOf(spoken), "ai.x.grok", secure = false))
-        // Never in another app, a password field, or for a field Hex no longer remembers.
+        // Never in another app, a password field, or for a field Tdy no longer remembers.
         assertFalse(DictationField.offersKept(field.appOf(spoken), "com.bank", secure = false))
         assertFalse(DictationField.offersKept(field.appOf(spoken), "ai.x.grok", secure = true))
         repeat(10) { field.started(app = "chat") }

@@ -4,7 +4,7 @@ import android.content.Context
 import java.util.Locale
 
 /** A learned dictation fix: words the speech model keeps getting wrong, what the person meant, how often they
- * fixed it that way, and how often they kept it or fixed it back. iPhone Hex's TypingJournalDictationFix. */
+ * fixed it that way, and how often they kept it or fixed it back. iPhone Tdy's TypingJournalDictationFix. */
 internal data class DictationFix(val heard: String, val meant: String, val count: Int, val contradictions: Int,
                                  val lastAt: Long = 0) {
     val id get() = DictationFixes.id(heard, meant)
@@ -82,7 +82,7 @@ internal object DictationFixes {
         }
     }
 
-    /** The fixes Hex applies, with the ones switched off in Settings left out. */
+    /** The fixes Tdy applies, with the ones switched off in Settings left out. */
     fun active(fixes: List<DictationFix>, disabled: Set<String>) = fixes.filter { it.id !in disabled }
 
     /** Learned spellings with capitals ("Claude", "OpenCode"), which formatting must not undo. */
@@ -247,7 +247,7 @@ internal class DictationFixStore(context: Context) {
     fun disabled(): Set<String> = prefs.getString(DISABLED, null).orEmpty().split('\n')
         .filter(String::isNotEmpty).toSet()
 
-    /** The fixes Hex applies, with the ones turned off in Settings left out. */
+    /** The fixes Tdy applies, with the ones turned off in Settings left out. */
     fun active() = DictationFixes.active(learned(), disabled())
 
     fun record(edit: DictationEdit) {

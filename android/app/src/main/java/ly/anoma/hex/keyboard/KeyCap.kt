@@ -60,7 +60,7 @@ internal class KeyCap(context: Context, fill: Int, private val paints: KeyPaints
         }
     }
     // A tap as each key goes down, as on Gboard. The click is the system's own, so it follows Touch
-    // sounds as iPhone Hex's follows Keyboard clicks; Labs › Keyboard › Key click volume sets its level ([KeyClick]).
+    // sounds as iPhone Tdy's follows Keyboard clicks; Labs › Keyboard › Key click volume sets its level ([KeyClick]).
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             downAt = event.eventTime

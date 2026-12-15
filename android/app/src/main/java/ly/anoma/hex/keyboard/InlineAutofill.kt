@@ -4,7 +4,7 @@ import kotlin.math.roundToInt
 
 /** Android 11's inline autofill suggestions (Labs › Keyboard › Password manager suggestions): how
  * the strip shows what Android's autofill service sends back. The service builds the chips and fills
- * the field when one is tapped; Hex only lays them out, so it never reads a login, a code or a card.
+ * the field when one is tapped; Tdy only lays them out, so it never reads a login, a code or a card.
  * Kept pure so the decisions can be tested without a view or the framework. */
 internal object InlineAutofill {
     /** The most suggestions asked for: one scrolling line of small chips. */

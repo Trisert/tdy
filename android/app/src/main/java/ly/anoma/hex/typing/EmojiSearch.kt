@@ -50,7 +50,7 @@ internal class EmojiSearch private constructor(private val emoji: List<String>, 
     companion object {
         const val ASSET = "emoji/search-en.txt"
 
-        /** The emoji people send most, roughly (iPhone Hex's EmojiSuggester.defaults): before you have used any they
+        /** The emoji people send most, roughly (iPhone Tdy's EmojiSuggester.defaults): before you have used any they
          * lead an empty search, and among equal matches they rank as half your most used. */
         val EVERYDAY = listOf("😂", "❤️", "👍", "😊", "🙏", "😍", "🎉", "🔥", "😭", "🥰", "😘", "😅")
 

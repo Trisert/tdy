@@ -19,7 +19,7 @@ internal fun dictationInsertion(transcript: String, before: String?, after: Char
     return if (spaced.isEmpty() || !standalone) spaced else "\n$spaced"
 }
 
-/** The field a dictation's text may go into. Every start Hex gets is a new number, a restart included: a browser, a
+/** The field a dictation's text may go into. Every start Tdy gets is a new number, a restart included: a browser, a
  * WebView or a Compose screen moves between its inputs by restarting the same view, with the same package, field ID and
  * often the same EditorInfo, so a restart can't be told from another field. The field finishing retires its number.
  * A dictation keeps the number it was spoken in, and its text goes in only while that number is current, the editor is
@@ -57,7 +57,7 @@ internal class DictationField {
          * a password field. */
         fun offersKept(keptApp: String?, app: String?, secure: Boolean) = keptApp != null && keptApp == app && !secure
 
-        /** A hold on the Hex key that Android cancelled: the keyboard going away under the finger finishes the dictation,
+        /** A hold on the Tdy key that Android cancelled: the keyboard going away under the finger finishes the dictation,
          * as the hide itself does; a cancel with the keyboard still up discards it. */
         fun cancelledHoldFinishes(keyboardShown: Boolean) = !keyboardShown
     }

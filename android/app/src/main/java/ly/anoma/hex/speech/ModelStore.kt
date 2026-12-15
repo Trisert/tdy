@@ -21,7 +21,7 @@ import javax.net.ssl.HttpsURLConnection
 
 /** Whether the phone's network costs nothing per byte, as Android judges it: true on most Wi-Fi, false on mobile data or a
  * metered Wi-Fi (a phone's hotspot), null with no network. Android leaves the network's name and other location details
- * out of what it returns here; this is all Hex asks about the network (ACCESS_NETWORK_STATE). */
+ * out of what it returns here; this is all Tdy asks about the network (ACCESS_NETWORK_STATE). */
 internal fun unmeteredNetwork(context: Context): Boolean? {
     val connectivity = context.getSystemService(ConnectivityManager::class.java) ?: return null
     return connectivity.getNetworkCapabilities(connectivity.activeNetwork ?: return null)?.let(::unmetered)
@@ -33,13 +33,13 @@ private fun unmetered(capabilities: NetworkCapabilities) = capabilities.hasCapab
  * no network at all it goes ahead and fails as before, saying there's no connection. */
 internal fun waitsForWifi(mobileDataChosen: Boolean, unmetered: Boolean?) = !mobileDataChosen && unmetered == false
 
-/** A Hex screen in front of another app that must make no network request: a model download in progress does not
+/** A Tdy screen in front of another app that must make no network request: a model download in progress does not
  * resume while it shows (Labs › Dictate from Quick Settings' sheet). */
 internal interface OfflineScreen
 
-/** Hex's network operation: an explicit, fixed model GET from Hex's own screens, each file pinned by revision, size and
+/** Tdy's network operation: an explicit, fixed model GET from Tdy's own screens, each file pinned by revision, size and
  * SHA-256 ([small] from setup or Dictation settings, [english] from Labs or, with Labs › Pick the English model for this
- * phone, when Hex is opened). The keyboard never calls it. A wifiFirst download (both models, whoever asked) waits for
+ * phone, when Tdy is opened). The keyboard never calls it. A wifiFirst download (both models, whoever asked) waits for
  * an unmetered network ([State.WaitingForWifi]) unless the person chooses mobile data. */
 internal class ModelStore private constructor(private val name: String, private val size: Long, private val hash: String,
                                               private val url: String, private val extension: String,
@@ -165,7 +165,7 @@ internal class ModelStore private constructor(private val name: String, private 
     }
 
     private var network: ConnectivityManager.NetworkCallback? = null
-    /** While it waits for Wi-Fi, an unmetered network starts it if a Hex screen is in front (Android closes a backgrounded
+    /** While it waits for Wi-Fi, an unmetered network starts it if a Tdy screen is in front (Android closes a backgrounded
      * app's connections; a screen coming to the front checks again). */
     private fun watchNetwork(app: Context) {
         if (network != null) return
@@ -187,7 +187,7 @@ internal class ModelStore private constructor(private val name: String, private 
     }
 
     // Android closes a backgrounded app's connections, and a swipe from recents or a reboot ends the process.
-    // A started download keeps its partial file and carries on whenever a Hex screen is in front again.
+    // A started download keeps its partial file and carries on whenever a Tdy screen is in front again.
     private val foreground = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityStarted(activity: Activity) {
             if (activity is OfflineScreen) return
@@ -243,7 +243,7 @@ internal class ModelStore private constructor(private val name: String, private 
                     if (started > 0) download(app)
                 } else progress.value = result
             }
-        }, "Hex $name download").start()
+        }, "Tdy $name download").start()
     }
 
     /** Returns false, after deleting the partial file, when the finished file fails the checksum. */

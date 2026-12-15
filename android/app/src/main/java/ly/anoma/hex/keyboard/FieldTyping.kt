@@ -5,11 +5,11 @@ import android.view.inputmethod.EditorInfo
 
 /** What a field lets typing do: [words] fields get the model's suggestions, next words, tap correction and
  * swipes, [corrects] fields also autocorrect on space and punctuation, [secure] fields are never read and type
- * literally, and [learns] fields let Hex remember what is typed there (an undone correction, an emoji pick).
+ * literally, and [learns] fields let Tdy remember what is typed there (an undone correction, an emoji pick).
  * A field that asks for no suggestions, completions or filtering still reads words: those flags describe what
  * the app offers, not whether its keyboard may offer suggestions of its own, and only an automatic correction
  * would speak over what the field asked for. A URL or web search field also reads words but never corrects, and
- * is [exact]: an address must keep what was typed, so Hex changes nothing there of its own (no double-space
+ * is [exact]: an address must keep what was typed, so Tdy changes nothing there of its own (no double-space
  * period, no text replacement, no tap correction), and a mark that joins a word ("." or "/") takes the space a
  * picked suggestion added. Swipes and picks space as in any word field. A [keyEvents]
  * field keeps its own text on the other side (Android's TYPE_NULL, a terminal's), so nothing typed can be read back

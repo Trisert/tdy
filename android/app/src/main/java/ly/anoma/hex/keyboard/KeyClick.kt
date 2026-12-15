@@ -7,7 +7,7 @@ import kotlin.math.pow
 
 /** The key click each key plays as it goes down. With Labs › Keyboard › Key click volume off ([percent] null) it is
  * Android's own level-less click, which itself follows Touch sounds. On, it is played at [scalar]'s level; Android's
- * volume overload doesn't check Touch sounds, so Hex checks it here first. The system volume still scales both. */
+ * volume overload doesn't check Touch sounds, so Tdy checks it here first. The system volume still scales both. */
 internal object KeyClick {
     const val MIN = 5
     const val MAX = 100

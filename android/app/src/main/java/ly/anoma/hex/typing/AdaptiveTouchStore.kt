@@ -30,7 +30,7 @@ internal object AdaptiveTouchStore {
     /** Whether the phone keeps any averages: Reset touch learning stays reachable with the lab off. */
     fun stored(context: Context) = prefs(context).contains(MODEL)
 
-    /** Reset touch learning and Delete what Hex learned: the averages go from memory and from the phone at once. */
+    /** Reset touch learning and Delete what Tdy learned: the averages go from memory and from the phone at once. */
     fun clear(context: Context) {
         shared?.reset()
         prefs(context).edit().remove(MODEL).apply()

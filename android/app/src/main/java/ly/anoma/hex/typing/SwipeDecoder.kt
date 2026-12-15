@@ -13,7 +13,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Reads a finger's path across the letter keys as a word (Keyboard › Swipe typing). A port of iPhone
- * Hex's `SwipeDecoder`, a shape-matching decoder after SHARK2 (Kristensson and Zhai, 2004), with the same
+ * Tdy's `SwipeDecoder`, a shape-matching decoder after SHARK2 (Kristensson and Zhai, 2004), with the same
  * parameters, so the two platforms read a path alike:
  * 1. The path is resampled to evenly spaced points in key pitches (the grid's [KeyGrid.pitchX] across and
  *    [KeyGrid.pitchY] down), so a slip of half a key counts the same either way.

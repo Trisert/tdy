@@ -16,21 +16,21 @@ internal object KeyboardLetters {
         "fr" to listOf("azertyuiop", "qsdfghjklm", "wxcvbn'"),
         "it" to listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
         "pt" to listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
-        // ЙЦУКЕН, as iPhone Hex and Gboard draw it: 11, 11 and 9 letters, so shift and delete are one
+        // ЙЦУКЕН, as iPhone Tdy and Gboard draw it: 11, 11 and 9 letters, so shift and delete are one
         // letter wide. ё is held on е and ъ on ь.
         "ru" to listOf("йцукенгшщзх", "фывапролджэ", "ячсмитьбю"),
-        // The standard Hungarian QWERTZ as iPhone Hex draws it: ten keys on rows 1 and 2 and no keys for the
+        // The standard Hungarian QWERTZ as iPhone Tdy draws it: ten keys on rows 1 and 2 and no keys for the
         // accented vowels, all nine held on a, e, i, o and u (LetterFeedback).
         "hu" to listOf("qwertzuiop", "asdfghjkl", "yxcvbnm"),
-        // Svenska as iPhone Hex draws Apple's "QWERTY-Swedish-Finnish": 11, 11 and 7 letters (Bokmål's shape), å
+        // Svenska as iPhone Tdy draws Apple's "QWERTY-Swedish-Finnish": 11, 11 and 7 letters (Bokmål's shape), å
         // ending row 1 and ö ä row 2, so shift and delete are one letter wide on row 3.
         "sv" to listOf("qwertyuiopå", "asdfghjklöä", "zxcvbnm"),
-        // Türkçe's Q, as iPhone Hex draws it: 12, 11 and 9 letters, so shift and delete are a key and a half wide.
+        // Türkçe's Q, as iPhone Tdy draws it: 12, 11 and 9 letters, so shift and delete are a key and a half wide.
         // Dotless ı stands where QWERTY's i is and dotted i ends row 2; shift gives them I and İ (LetterCase).
         "tr" to listOf("qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"),
-        // Labs › Keyboard › Hungarian QWERTY layout: iPhone Hex's "QWERTY – Magyar", Z and Y swapped back.
+        // Labs › Keyboard › Hungarian QWERTY layout: iPhone Tdy's "QWERTY – Magyar", Z and Y swapped back.
         HUNGARIAN_QWERTY to listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
-        // Labs › Keyboard › Arabic layout: Apple's Arabic keyboard on iPhone, as iPhone Hex draws it (#2433),
+        // Labs › Keyboard › Arabic layout: Apple's Arabic keyboard on iPhone, as iPhone Tdy draws it (#2433),
         // 11, 11 and 9 letters. The hamza seats and the forms a letter takes are its held options
         // (LetterFeedback), and ، ؛ ؟ are its punctuation (KeyboardLayout).
         "ar" to listOf("ضصثقفغعهخحج", "شسيبلاتنمكة", "ءظطذدزروى"),
@@ -67,7 +67,7 @@ internal object KeyboardLetters {
         else listOf(digits, "@#${currency ?: '$'}_&-+()/", "*\"':;!?")
 
     /** Gboard's =< page: the marks the ?123 page has no room for, on the same seven-key last row. A
-     * local currency that page took $'s place with gives up its own slot here for $; one Hex has no slot
+     * local currency that page took $'s place with gives up its own slot here for $; one Tdy has no slot
      * for takes only ¥'s, so £, ¢ and € stay drawn and nothing is duplicated. $ is always on one of the
      * two pages. */
     fun symbols(currency: Char? = null): List<String> {

@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Magyar as iPhone Hex has it: the standard Hungarian QWERTZ with its nine accented vowels held, QWERTY with Labs ›
+/** Magyar as iPhone Tdy has it: the standard Hungarian QWERTZ with its nine accented vowels held, QWERTY with Labs ›
  * Keyboard › Hungarian QWERTY layout, dictated as Whisper's "hu", and no typing model yet. */
 class HungarianLayoutTest {
     private fun page(language: Spoken, qwerty: Boolean) =

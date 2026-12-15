@@ -103,7 +103,7 @@ internal class KeyboardEngine(
         /** The fix and the decoder's readings wait for this pause in typing: working them out costs a
          * search (2 ms median, 16 ms p95 per letter on the API 31 emulator), which shouldn't delay keys. */
         const val CHIP_PAUSE_MS = 100L
-        /** Undo dictation stays this long unless something else happens first (iPhone Hex: 12 s). */
+        /** Undo dictation stays this long unless something else happens first (iPhone Tdy: 12 s). */
         const val UNDO_MS = 12_000L
     }
     private var pendingChip: Runnable? = null
@@ -242,7 +242,7 @@ internal class KeyboardEngine(
     private var heldAnchor: String? = null
     var secure = true
         private set
-    // Undo dictation, as iPhone Hex's: the dictation just inserted and the text after it then, offered
+    // Undo dictation, as iPhone Tdy's: the dictation just inserted and the text after it then, offered
     // back until the next edit, 12 s, or the cursor leaving its end, so the chip never does nothing.
     private data class Dictated(val text: String, val after: String)
     private var dictated: Dictated? = null
@@ -477,7 +477,7 @@ internal class KeyboardEngine(
         if (!shift.locked) shift.auto(capsWanted())
         if (!symbols && was != shift.uppercase) showPlane()
     }
-    /** ?123 and ABC. A word being typed goes along, as on Gboard and iPhone Hex: its strip stays, a mark on the
+    /** ?123 and ABC. A word being typed goes along, as on Gboard and iPhone Tdy: its strip stays, a mark on the
      * symbol page ends it as on the letters ("teh" ?123 "?" is "the?"), and back on the letters it goes on. */
     fun mode() {
         if (shift.held) {
@@ -508,7 +508,7 @@ internal class KeyboardEngine(
 
     // Labs › Keyboard › Adaptive touch while it is on: the word reads your own key centres once it has them.
     private var adaptive: AdaptiveTouch? = null
-    // It learns only where autocorrect reads words: a field that takes corrections and lets Hex learn, never a password
+    // It learns only where autocorrect reads words: a field that takes corrections and lets Tdy learn, never a password
     // or a terminal, with Autocorrect and Spatial autocorrect on and a typing model of the layout's own.
     private val teacher get() = adaptive?.takeIf {
         correctingField && learnsTyping && !secure && !keyEventEditor && feedback.autocorrect && feedback.spatial &&
@@ -747,14 +747,14 @@ internal class KeyboardEngine(
     /** Labs › Keyboard › Hardware keyboard: whether a physical keyboard's letters and spaces are typed through the word
      * model here — a plain word field whose language has a typing model of its own. A password field, an email, URL or
      * no-suggestion field, a terminal's own text, a number pad and a language English only stands in for all keep their
-     * keys exactly as they were: Hex reads none of them. */
+     * keys exactly as they were: Tdy reads none of them. */
     val hardwareTyping get() = correctingField && !secure && !keyEventEditor && !symbols && !literalLayout &&
         word?.standIn == false && target.connected
 
     /** Labs › Keyboard › Hardware keyboard: [text] is one letter typed on a physical keyboard, as its layout made it (a
      * capital, an accent). It joins the word in progress as the editor's composing text, so the strip offers its fixes
-     * and space or a mark puts one in. False when Hex must not type it — no model, no editor, or a caret inside a word
-     * Hex didn't start — and the app's own key handling types it as it always did. */
+     * and space or a mark puts one in. False when Tdy must not type it — no model, no editor, or a caret inside a word
+     * Tdy didn't start — and the app's own key handling types it as it always did. */
     fun hardwareLetter(text: String): Boolean {
         if (!hardwareTyping || text.length != 1 || !text[0].isLetter()) return false
         val w = word ?: return false
@@ -908,7 +908,7 @@ internal class KeyboardEngine(
     }
 
     /** Labs › Keyboard › Learn new words: [typed], kept as typed after [before], joins the personal dictionary when no
-     * dictionary knows it. Only in a field Hex may learn from that reads words with a model of its own: never a
+     * dictionary knows it. Only in a field Tdy may learn from that reads words with a model of its own: never a
      * password, URL or incognito field, nor a stand-in's keys. */
     private fun learn(w: TypingWord, typed: String, before: String) {
         val add = learnWord ?: return
@@ -978,7 +978,7 @@ internal class KeyboardEngine(
                 if (replace(" ", ". ")) { resetTyping(); showPredictions(advanceBefore(b, 1, ". ")); inputDone(); return }
             }
         }
-        // Space never changes a swiped word: it is a reading, not a typo (iPhone Hex).
+        // Space never changes a swiped word: it is a reading, not a typo (iPhone Tdy).
         val afterSwipe = sameAnchor(swipeAnchor, b)
         clearSpaces()
         val w = word
@@ -1121,7 +1121,7 @@ internal class KeyboardEngine(
         if (!target.connected) return
         endComposing()
         keyIn(); kept.drop()
-        // Hex's own Delete is the person removing text, so a field that then empties was cleared by them.
+        // Tdy's own Delete is the person removing text, so a field that then empties was cleared by them.
         tracker.keyboardRemoved()
         // A TYPE_NULL field's text can't be read back, and its editor takes no surrounding-text delete: a
         // delete is the key press itself, one per call, and a held key repeats the call as Gboard's does.
@@ -1150,7 +1150,7 @@ internal class KeyboardEngine(
             teacher?.willDelete(b)
             // A whole character as people see it: 👍🏽, a flag or a family is one, as on Gboard.
             val cluster = if (track || secure) 1 else DeleteSlide.lastCharacter(b.takeLast(32))
-            // Drop the letter before the editor does: an editor in Hex's own process reports the new
+            // Drop the letter before the editor does: an editor in Tdy's own process reports the new
             // selection during the delete call, and that report must find the word already shorter.
             if (track) { w!!.pop(); if (expectedCaret >= 0) recordExpectedCaret(expectedCaret - 1) }
             if (!(if (cluster > 1) deleteBeforeTarget(cluster) else deleteBeforeTarget(1, codePoints = true))) {
@@ -1283,7 +1283,7 @@ internal class KeyboardEngine(
             continuation.record(if (signature) result else null)
             if (!secure) offerUndo(Dictated(result, target.after(16).orEmpty()))
             val words = DictationText.words(result).size
-            // A signed dictation carries a line Hex added, not just what was said: it is never tracked.
+            // A signed dictation carries a line Tdy added, not just what was said: it is never tracked.
             if (learn && !signature && heard != null && !secure && wordField && !keyEventEditor && learnsTyping &&
                 words in 1..DictationEdits.maxWords) tracker.inserted(heard, result, before, after)
             scheduleDictationCheck()
@@ -1368,7 +1368,7 @@ internal class KeyboardEngine(
     class SwipeContext(val reader: SwipeReader, val previous: String?)
 
     /** Whether a letter touch may become a swipe now: the setting on, on the letters page of a word field
-     * (not a password, email address or number, where Hex reads no words), with its typing model loaded and not
+     * (not a password, email address or number, where Tdy reads no words), with its typing model loaded and not
      * English's list standing in for a language without one. */
     val swipes get() = emojiQuery == null && feedback.swipe && !secure && word?.standIn == false && !symbols && pad == null && target.connected
     /** Where [swipes] would be but English's list only stands in for the dictation language's words, or the layout has

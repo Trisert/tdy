@@ -49,9 +49,9 @@ import ly.anoma.hex.speech.SpeechPreferences
 import ly.anoma.hex.speech.keepAwake
 
 /** Labs › Dictate from Quick Settings: a Quick Settings tile that opens [QuickDictationActivity], a small sheet over the
- * app in front that dictates as the keyboard does and copies the text to paste, for apps where Hex can't be the
+ * app in front that dictates as the keyboard does and copies the text to paste, for apps where Tdy can't be the
  * keyboard (a work profile's, say). The lab is the tile service's enabled state, off in the manifest: while it is off
- * Android offers no Hex tile at all, and no setting can disagree with what Android shows. */
+ * Android offers no Tdy tile at all, and no setting can disagree with what Android shows. */
 internal object QuickDictation {
     private fun tile(context: Context) = ComponentName(context, QuickDictationTile::class.java)
 

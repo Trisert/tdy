@@ -1,7 +1,7 @@
 package ly.anoma.hex.keyboard
 
 /** Labs › Keyboard › Emoji favourites: the emoji you pin, offered in a row above the picker's grid, before the ones you
- * use most. The pins are kept in Hex's typing preferences, beside the picker's own recents, and nothing else is read. */
+ * use most. The pins are kept in Tdy's typing preferences, beside the picker's own recents, and nothing else is read. */
 internal object EmojiFavourites {
     /** The most emoji a phone pins; pinning one more lets the oldest pin go. */
     const val CAPACITY = 24

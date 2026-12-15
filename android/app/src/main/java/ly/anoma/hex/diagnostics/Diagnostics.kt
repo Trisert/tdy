@@ -49,15 +49,15 @@ import ly.anoma.hex.speech.Whisper
 import ly.anoma.hex.speech.lastDictation
 import ly.anoma.hex.typing.TypingPreferences
 
-/** Labs › Diagnostics (Hex Preview and debug builds, [BuildConfig.DIAGNOSTICS]): a plain-text report a tester copies and
- * pastes wherever they like. It holds this phone's model, Android version, memory and processor, Hex's choices on it, a
+/** Labs › Diagnostics (Tdy Preview and debug builds, [BuildConfig.DIAGNOSTICS]): a plain-text report a tester copies and
+ * pastes wherever they like. It holds this phone's model, Android version, memory and processor, Tdy's choices on it, a
  * speed test on a bundled clip, how long the last dictation's steps took and what the vibrator supports: nothing typed or said, no identifiers, no list of apps,
  * and nothing is sent. Nothing here runs until a button on the page is tapped. */
 internal object Diagnostics {
     /** The speed test's clip: whisper.cpp's samples/jfk.wav (public domain), 11 s of English, never anything recorded. */
     private const val CLIP = "speed-test.wav"
     /** Names the test's thread; the native threads it starts inherit the name, which is how the core sampler finds them. */
-    private const val THREAD = "Hex speed test"
+    private const val THREAD = "Tdy speed test"
     private const val RUNS = 2
 
     /** A way to run the clip: [threads] threads, [pool] of them kept ready with the model (0: new ones per graph) on
@@ -65,7 +65,7 @@ internal object Diagnostics {
     private class Mode(val label: String, val threads: Int, val pool: Int, val mask: Long = 0, val english: Boolean = false)
 
     /** Each way to keep the threads, named by what it does so reports from different builds read the same: ggml's
-     * default of new threads for every graph, a kept pool on any core, the same pool on the fast cores (only where Hex
+     * default of new threads for every graph, a kept pool on any core, the same pool on the fast cores (only where Tdy
      * can tell them apart: at least half the strongest core's cpu_capacity), and six kept ready on a processor whose
      * kernel rates six or more cores fast. The row a dictation uses in this build says so ([DICTATION_ROW]). */
     private fun modes(c: Context): List<Mode> {
@@ -115,7 +115,7 @@ internal object Diagnostics {
     fun runInKeyboard() { if (!busy) keyboard.value = Speed.Waiting }
 
     /** From the keyboard's onStartInputView: runs the armed test while the keyboard is open in another app, the way a
-     * dictation runs, and says so in the strip. Never in Hex's own fields, where Hex's window is in front, or a password. */
+     * dictation runs, and says so in the strip. Never in Tdy's own fields, where Tdy's window is in front, or a password. */
     fun keyboardShown(context: Context, editor: String?, secure: Boolean, show: (StripNotice?) -> Unit) {
         if (!BuildConfig.DIAGNOSTICS || keyboard.value != Speed.Waiting || secure || editor == null || editor == context.packageName) return
         val c = context.applicationContext
@@ -134,11 +134,11 @@ internal object Diagnostics {
         }
     }
 
-    /** What a key press plays, through KeyHaptics with its gate (Hex's Haptics switch). */
+    /** What a key press plays, through KeyHaptics with its gate (Tdy's Haptics switch). */
     fun testTick(context: Context) = tap(context, TypingPreferences(context).haptics, Tap.Press)
 
-    /** A plainly stronger pulse on the same touch channel, without Hex's gates: felt here but not with Test tick means the
-     * tick arrives too weak, or Hex's switch stops it; felt with neither means the phone stops touch vibration itself. */
+    /** A plainly stronger pulse on the same touch channel, without Tdy's gates: felt here but not with Test tick means the
+     * tick arrives too weak, or Tdy's switch stops it; felt with neither means the phone stops touch vibration itself. */
     fun strongPulse(context: Context) {
         val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
         val effect = VibrationEffect.createOneShot(80, if (vibrator.hasAmplitudeControl()) 255 else VibrationEffect.DEFAULT_AMPLITUDE)
@@ -150,13 +150,13 @@ internal object Diagnostics {
 
     fun report() = report(facts.value, app.value, keyboard.value, tapCounts(), lastDictation.value)
 
-    /** KeyHaptics' counts since Hex's process started, read live: the keyboard shares the process. */
+    /** KeyHaptics' counts since Tdy's process started, read live: the keyboard shares the process. */
     fun tapCounts() = tapCountLine(TapCounts.asked.get(), TapCounts.stopped.get())
 
-    /** Android's own keyboard tap on [view], which Android's settings control, for comparison with Hex's. */
+    /** Android's own keyboard tap on [view], which Android's settings control, for comparison with Tdy's. */
     fun androidTap(view: View) = view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 
-    /** What each of Hex's taps plays on this phone, decided by KeyHaptics' own Tap.plays. */
+    /** What each of Tdy's taps plays on this phone, decided by KeyHaptics' own Tap.plays. */
     fun tapPlays(context: Context): List<Pair<Tap, TapPlay>> {
         val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return emptyList()
         return Tap.entries.map { it to it.plays(vibrator) }
@@ -200,7 +200,7 @@ internal object Diagnostics {
         val channel = when (BuildConfig.BUILD_TYPE) { "preview" -> "preview"; "release" -> "play"; else -> BuildConfig.BUILD_TYPE }
         val library = runCatching { libraryLabel(Whisper.library()) }.getOrDefault("speech library didn't load")
         return listOf(
-            "Build: Hex ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}), $channel",
+            "Build: Tdy ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE}), $channel",
             // Build.ID is the public build number every phone on that release shares; Build.DISPLAY can carry a self-built
             // ROM's builder name, so it isn't used.
             "Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
@@ -276,7 +276,7 @@ private class CoreSampler(private val name: String, private val cores: List<Core
             sample()
             try { Thread.sleep(150) } catch (_: InterruptedException) { break }
         }
-    }, "Hex core sampler")
+    }, "Tdy core sampler")
 
     fun start() = thread.start()
     /** The cores the test ran on, and its clocks there. */
@@ -337,7 +337,7 @@ internal fun fastCores(capacities: List<Int?>): Int {
     return if (top <= 0) 0 else capacities.count { it!! * 2 >= top }
 }
 
-/** What the report says about haptics: Hex's switch, Android's settings and what the vibrator says it plays. */
+/** What the report says about haptics: Tdy's switch, Android's settings and what the vibrator says it plays. */
 internal class HapticsFacts(val hex: Boolean, val keyboardSettingHere: Boolean, val keyboardValue: String,
                             val touchFeedback: String, val touchStrength: String, val soundMode: String, val vibrator: Boolean,
                             val click: String, val tick: String, val strength: Boolean)
@@ -345,17 +345,17 @@ internal class HapticsFacts(val hex: Boolean, val keyboardSettingHere: Boolean, 
 internal fun hapticsLines(h: HapticsFacts): List<String> {
     fun yes(value: Boolean) = if (value) "yes" else "no"
     fun onOff(stored: String) = when (stored) { "1" -> "on"; "0" -> "off"; else -> stored }
-    // Shown for information: Hex doesn't follow Android's Keyboard vibration value (KeyHaptics' vibrates()).
-    val keyboard = if (h.keyboardSettingHere) "${onOff(h.keyboardValue)} (Hex doesn't follow it)"
+    // Shown for information: Tdy doesn't follow Android's Keyboard vibration value (KeyHaptics' vibrates()).
+    val keyboard = if (h.keyboardSettingHere) "${onOff(h.keyboardValue)} (Tdy doesn't follow it)"
         else "this phone has none (stored value ${h.keyboardValue})"
     val ringer = when (h.soundMode) { "sound" -> "sound on"; "vibrate" -> "vibrate only"; else -> h.soundMode }
-    // The same rule as KeyHaptics' vibrates(): Hex's own switch alone.
-    val stopper = if (h.hex) null else "Hex's Haptics switch is off"
+    // The same rule as KeyHaptics' vibrates(): Tdy's own switch alone.
+    val stopper = if (h.hex) null else "Tdy's Haptics switch is off"
     return listOf(
-        "Hex's Haptics switch: ${if (h.hex) "on" else "off"}",
+        "Tdy's Haptics switch: ${if (h.hex) "on" else "off"}",
         "Keyboard vibration switch: $keyboard",
         "Touch feedback: ${onOff(h.touchFeedback)}, strength ${h.touchStrength}; ringer: $ringer",
-        "So Hex asks the phone to vibrate on a key press: " + if (stopper == null) "yes" else "no, because $stopper",
+        "So Tdy asks the phone to vibrate on a key press: " + if (stopper == null) "yes" else "no, because $stopper",
         "Your phone says it can play: click ${h.click}, tick ${h.tick}, strength control ${yes(h.strength)}" +
             if (h.vibrator) "" else " (it reports no vibrator)",
     )
@@ -376,7 +376,7 @@ internal class TapWords(val taps: Map<Tap, String>, val effects: Map<Int, String
     }
 }
 
-/** Each of Hex's taps and what it plays here, in plain words: "Key press: Android’s click", or a pulse and why. */
+/** Each of Tdy's taps and what it plays here, in plain words: "Key press: Android’s click", or a pulse and why. */
 internal fun tapLines(words: TapWords, plays: List<Pair<Tap, TapPlay>>): List<String> = plays.map { (tap, play) ->
     val name = words.taps[tap] ?: tap.name
     when (play) {
@@ -388,10 +388,10 @@ internal fun tapLines(words: TapWords, plays: List<Pair<Tap, TapPlay>>): List<St
     }
 }
 
-/** A count stuck at 0 while typing means Hex's gate stopped the taps; a climbing count with nothing felt means Android or
+/** A count stuck at 0 while typing means Tdy's gate stopped the taps; a climbing count with nothing felt means Android or
  * the phone dropped them. */
 internal fun tapCountLine(asked: Int, stopped: Int) =
-    "Taps Hex asked for: $asked, stopped by Hex's settings: $stopped (since Hex last started)"
+    "Taps Tdy asked for: $asked, stopped by Tdy's settings: $stopped (since Tdy last started)"
 
 /** "0-3,6" for 0, 1, 2, 3 and 6. */
 internal fun cpuRanges(cpus: Collection<Int>): String {
@@ -483,7 +483,7 @@ internal fun modelChoiceLines(on: Boolean, offByHand: Boolean, fastEnglish: Bool
         state.decided -> "chose faster English dictation for this phone on ${java.time.LocalDate.ofEpochDay(state.decidedDay!!)}, " +
             "median ${n(state.decidedMedian ?: 0.0)} s of decoding per second of speech over the last ${state.ratios.size} " +
             "dictations counted$ratios (threshold $threshold)" + if (offByHand) "; faster English dictation since turned off by hand, so it stays off" else ""
-        offByHand -> "faster English dictation was turned off by hand, so Hex doesn't choose it; nothing is measured"
+        offByHand -> "faster English dictation was turned off by hand, so Tdy doesn't choose it; nothing is measured"
         fastEnglish -> "faster English dictation is already on, so nothing is measured"
         else -> (if (median == null) "no dictation counted yet" else "median ${n(median)} s of decoding per second of speech over the last " +
             "${state.ratios.size} of ${ModelChoice.SAMPLES} dictations needed$ratios") + " (threshold $threshold); " +
@@ -573,10 +573,10 @@ internal fun ranOn(ran: RanOn) = when (ran) {
     RanOn.CohereFailed -> "standard dictation, after Cohere Transcribe 2.0 Nano failed (its try is in the decode's time)"
 }
 
-/** The last real dictation's durations (MicCapture's [DictationTimes]), or that there was none since Hex started. */
+/** The last real dictation's durations (MicCapture's [DictationTimes]), or that there was none since Tdy started. */
 internal fun lastDictationLines(t: DictationTimes?): String = buildString {
-    append("Last dictation (durations only, held in memory until Hex's process ends; a dictation discarded with ✕ isn't counted; nothing said or typed):")
-    if (t == null) { append(" none since Hex started\n"); return@buildString }
+    append("Last dictation (durations only, held in memory until Tdy's process ends; a dictation discarded with ✕ isn't counted; nothing said or typed):")
+    if (t == null) { append(" none since Tdy started\n"); return@buildString }
     append('\n')
     val mark = if (t.tick) "✓" else "the 1-minute stop"
     append(when (t.place) {
@@ -639,7 +639,7 @@ internal fun languageWords(c: LanguageChoice, keptMs: Long): String = buildStrin
 /** The text the page shows and Copy copies. */
 internal fun report(facts: List<String>?, app: Diagnostics.Speed, keyboard: Diagnostics.Speed, taps: String? = null,
                     last: DictationTimes? = null): String = buildString {
-    append("Hex diagnostics\n")
+    append("Tdy diagnostics\n")
     facts?.forEach { append(it).append('\n') }
     if (taps != null) append(taps).append('\n')
     append('\n').append(lastDictationLines(last))

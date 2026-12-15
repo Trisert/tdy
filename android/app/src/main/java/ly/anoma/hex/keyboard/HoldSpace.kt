@@ -8,7 +8,7 @@ internal enum class HoldSpace(val key: String, val hold: Hold) {
     Languages("languages", Hold.LanguageList),
     /** The key is a trackpad while it is held: no list opens, and nothing types. */
     Cursor("cursor", Hold.Trackpad),
-    /** The keyboard dictates while the key is held, as holding the Hex key does, and types no space. */
+    /** The keyboard dictates while the key is held, as holding the Tdy key does, and types no space. */
     Dictation("dictation", Hold.Dictation);
 
     /** What a still hold does once the hold delay has passed. */

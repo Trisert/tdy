@@ -283,7 +283,7 @@ class AdaptiveTouchTest {
     }
 
     // "On this phone only", as the policy says of Adaptive touch and Learn from my fixes: no backup and no transfer to
-    // a new phone carries any of Hex's files. allowBackup="false" stops the cloud backup but not a device-to-device
+    // a new phone carries any of Tdy's files. allowBackup="false" stops the cloud backup but not a device-to-device
     // transfer on Android 12 and later, so the manifest names rules that leave every domain out of both.
     @Test fun nothingHexKeepsGoesIntoABackupOrATransferToANewPhone() {
         val xml = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder()

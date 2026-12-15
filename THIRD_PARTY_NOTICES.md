@@ -1,5 +1,7 @@
 # Third-Party Notices
 
+**Tdy is a fork of Hex.** Hex is a local dictation project by Anomaly, released under the MIT License (Copyright (c) 2026 Christopher Langton; see `LICENSE`). Tdy keeps Hex's Android keyboard, engines, design and documentation as its foundation, with a different name, palette, icon and added Italian dictation on Cohere Transcribe 2.0 Nano via CrispASR. The upstream Hex notices are retained below; the Tdy-specific additions (Cohere Transcribe 2.0 Nano, CrispASR/ggml/KleidiAI/OpenMP) are at the end of this file.
+
 Hex's own source is covered by the root `LICENSE`. The following notices cover
 vendored icon assets, the speech models Hex downloads under their own licences,
 and the Rust and native components compiled into Hex's binaries. Each GGUF below

@@ -4,8 +4,8 @@ import ly.anoma.hex.speech.DictationEdit
 import ly.anoma.hex.speech.DictationEdits
 import ly.anoma.hex.speech.DictationText
 
-/** Follows a dictation Hex inserted for a minute and reports what became of it, holding its text only in memory.
- * iPhone Hex's DictationEditTracker over [KeyboardTextTarget]: the dictation is found again by ~32-character
+/** Follows a dictation Tdy inserted for a minute and reports what became of it, holding its text only in memory.
+ * iPhone Tdy's DictationEditTracker over [KeyboardTextTarget]: the dictation is found again by ~32-character
  * anchors, never by position. A span that was never seen in place reports nothing. */
 internal class DictationTracker(
     private val target: KeyboardTextTarget,
@@ -105,7 +105,7 @@ internal class DictationTracker(
         current.emptiedAt = now()
     }
 
-    /** Hex's own Delete took text (the key, its held repeat, a delete slide or a swipe): the person removed
+    /** Tdy's own Delete took text (the key, its held repeat, a delete slide or a swipe): the person removed
      * it, so a field that then empties was deleted by them and the next dictation is a redictation. */
     fun keyboardRemoved() {
         tracked?.byPerson = true
@@ -145,7 +145,7 @@ internal class DictationTracker(
         if (currentBefore.isEmpty() && currentAfter.isEmpty()) {
             if (!current.located) return true
             current.emptiedAt = current.emptiedAt ?: now()
-            // Hex's own Delete or Undo emptied it, so the person removed it and a redictation may follow. An app
+            // Tdy's own Delete or Undo emptied it, so the person removed it and a redictation may follow. An app
             // that clears the whole field (its own send button) is no deletion by them: the last text it showed is
             // still judged when this settles, and no later dictation is compared against it.
             current.cleared = !current.undone && !current.byPerson

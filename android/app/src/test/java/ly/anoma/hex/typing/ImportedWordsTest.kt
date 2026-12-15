@@ -12,7 +12,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Labs › Keyboard › SwiftKey words (#2802): reading SwiftKey's exports and merging them into Hex's list. */
+/** Labs › Keyboard › SwiftKey words (#2802): reading SwiftKey's exports and merging them into Tdy's list. */
 class ImportedWordsTest {
     private val portal = """{"terms": ["Zorbex", "hello", "https://example.com", "me@mail.com", "2024", "New York", "don’t", "x"]}"""
 

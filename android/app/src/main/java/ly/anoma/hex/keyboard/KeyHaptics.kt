@@ -9,7 +9,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import java.util.concurrent.atomic.AtomicInteger
 
-/** Hex's taps, Android's own keyboard pair (HapticFeedbackVibrationProvider: a key press is EFFECT_CLICK, a
+/** Tdy's taps, Android's own keyboard pair (HapticFeedbackVibrationProvider: a key press is EFFECT_CLICK, a
  * release EFFECT_TICK). Each plays the phone's predefined effect where its vibrator says it has one, or a
  * short pulse at the phone's default strength where it doesn't. */
 internal enum class Tap(private val predefined: Int, private val millis: Long, val typing: Boolean) {
@@ -51,8 +51,8 @@ internal sealed interface TapPlay {
     data class Pulse(val millis: Long, val amplitude: Int, val missing: Int) : TapPlay
 }
 
-/** Hex asks for a tap whenever its own Haptics switch is on. It doesn't read Android's Keyboard vibration
- * value: a Galaxy S23 (One UI 9) stores 0 there with touch vibration on, which silenced Hex. The phone's touch
+/** Tdy asks for a tap whenever its own Haptics switch is on. It doesn't read Android's Keyboard vibration
+ * value: a Galaxy S23 (One UI 9) stores 0 there with touch vibration on, which silenced Tdy. The phone's touch
  * feedback setting, strength and Do Not Disturb still apply, through the taps' touch usage. */
 internal fun vibrates(haptics: Boolean) = haptics
 
@@ -90,7 +90,7 @@ internal object KeyVibration {
     }
 }
 
-/** Labs › Diagnostics' haptics counts, in memory only: taps that reached the vibrator, and taps Hex's settings stopped. */
+/** Labs › Diagnostics' haptics counts, in memory only: taps that reached the vibrator, and taps Tdy's settings stopped. */
 internal object TapCounts {
     val asked = AtomicInteger()
     val stopped = AtomicInteger()

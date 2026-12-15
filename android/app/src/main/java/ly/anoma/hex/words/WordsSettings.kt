@@ -174,7 +174,7 @@ private fun write(context: Context, speech: SpeechPreferences, includeLearned: B
     return WordsWriter.phone(version, speech.vocabularyTerms, speech.wordReplacements, learned(context, speech), includeLearned)
 }
 
-/** Writes the file atomically in Hex's cache (write, then rename) and offers it through the FileProvider. */
+/** Writes the file atomically in Tdy's cache (write, then rename) and offers it through the FileProvider. */
 private fun share(context: Context, written: WordsWritten) {
     val folder = File(context.cacheDir, "words-out").apply { mkdirs() }
     val part = File(folder, WordsWriter.FILE_NAME + ".part")

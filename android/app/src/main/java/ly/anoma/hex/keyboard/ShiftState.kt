@@ -1,6 +1,6 @@
 package ly.anoma.hex.keyboard
 
-/** Shift as a small state machine, after iPhone Hex's ShiftStateMachine. Shift acts on touch-down, so
+/** Shift as a small state machine, after iPhone Tdy's ShiftStateMachine. Shift acts on touch-down, so
  * a held shift and a letter (a chord) type a capital and shift goes off when it lifts; two taps
  * within [DOUBLE_TAP_MS] lock it (Gboard on a Pixel 8 emulator: 0.22 s locked, 0.37 s didn't); a tap
  * while locked unlocks. A long press is one shift, as on Gboard. */

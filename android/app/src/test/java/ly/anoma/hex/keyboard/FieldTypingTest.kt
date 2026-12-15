@@ -42,7 +42,7 @@ class FieldTypingTest {
     }
 
     @Test fun urlFieldsReadWordsButChangeNothingTyped() {
-        // A plain URL field: suggestions and swipes as Gboard's, no autocorrection, no space or fix of Hex's own.
+        // A plain URL field: suggestions and swipes as Gboard's, no autocorrection, no space or fix of Tdy's own.
         val url = text(InputType.TYPE_TEXT_VARIATION_URI)
         assertTrue(url.words)
         assertFalse(url.corrects)
@@ -65,7 +65,7 @@ class FieldTypingTest {
     }
 
     @Test fun fieldsThatAskForNoSuggestionsKeepWordsWithoutAutocorrection() {
-        // A search box or filter: the app offers no suggestions of its own, but Hex still reads words there.
+        // A search box or filter: the app offers no suggestions of its own, but Tdy still reads words there.
         val filtered = text(InputType.TYPE_TEXT_VARIATION_FILTER)
         assertTrue(filtered.words)
         assertFalse(filtered.corrects)

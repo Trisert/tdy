@@ -20,7 +20,7 @@ internal class FastTaps(gain: Double, private val save: (Double) -> Unit = {}) {
         lastKey = now
         return fast(gap)
     }
-    /** The saved gain changed elsewhere (Delete what Hex learned, or the lab turned off reset it): use [saved]. */
+    /** The saved gain changed elsewhere (Delete what Tdy learned, or the lab turned off reset it): use [saved]. */
     fun retune(saved: Double) {
         val next = saved.coerceIn(0.0, MAX_GAIN)
         if (kotlin.math.abs(next - gain) > 1e-6) gain = next

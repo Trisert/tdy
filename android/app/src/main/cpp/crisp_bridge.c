@@ -1,4 +1,4 @@
-// crisp_bridge: the small JNI line between Tdy (fork of Hex) and CrispASR (Cohere Transcribe 2.0 Nano).
+// crisp_bridge: the small JNI line between Tdy (fork of Tdy) and CrispASR (Cohere Transcribe 2.0 Nano).
 //
 // Adapted from icemunk/cohere-nano-android bridge/crisp_bridge.c (MIT).
 // Differences: binds to ly.anoma.hex.speech.CrispEngine, and adds nativeTranscribeShort

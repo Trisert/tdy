@@ -73,7 +73,7 @@ internal fun DiagnosticsPage() {
         Rule()
         Entry(stringResource(R.string.diagnostics_android_tap), stringResource(R.string.diagnostics_android_tap_detail), "",
             { Diagnostics.androidTap(view) })
-        // What each of Hex's taps plays here, once the person has checked the phone.
+        // What each of Tdy's taps plays here, once the person has checked the phone.
         if (facts != null) {
             val lines = remember { tapLines(Diagnostics.tapWords(context), Diagnostics.tapPlays(context)) }
             if (lines.isNotEmpty()) Label(lines.joinToString("\n"), size = 13, muted = true, lines = Int.MAX_VALUE,
@@ -95,7 +95,7 @@ internal fun DiagnosticsPage() {
         }
         Row(Modifier.padding(horizontal = 4.dp)) {
             Action(stringResource(if (copied) R.string.home_copied else R.string.diagnostics_copy)) {
-                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(hexClip("Hex diagnostics", text))
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(hexClip("Tdy diagnostics", text))
                 // Android 13 and later show their own copied preview.
                 copied = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
             }

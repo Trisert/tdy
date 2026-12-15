@@ -12,7 +12,7 @@ import ly.anoma.hex.typing.SwipeReader
 import kotlin.math.hypot
 
 /** Keyboard › Swipe typing's text rules, as Gboard places a glided word (black box, Pixel 8 emulator, API 36) and
- * iPhone Hex where Gboard says nothing. */
+ * iPhone Tdy where Gboard says nothing. */
 internal object SwipeText {
     /** Whether a swiped word needs a space before it: unless the text before the cursor is empty or ends in a
      * space, a line break or opening punctuation (a bracket, an opening quote, ¿ or ¡, or a mark that starts a word
@@ -30,7 +30,7 @@ internal object SwipeText {
 
     /** Whether delete takes back [word], the word a swipe just typed: only while the cursor is still where the swipe
      * left it ([before] is [anchor], the text then) with the word right before it. [letterByLetter] (Labs › Keyboard ›
-     * Delete swiped words letter by letter) makes delete an ordinary one, a letter at a time, as iPhone Hex's. */
+     * Delete swiped words letter by letter) makes delete an ordinary one, a letter at a time, as iPhone Tdy's. */
     fun takesBack(before: String, anchor: String?, word: String, letterByLetter: Boolean): Boolean {
         if (letterByLetter || anchor == null || !before.endsWith(word)) return false
         val same = if (anchor.length >= 64 && before.length >= 64) anchor.takeLast(64) == before.takeLast(64) else anchor == before
@@ -72,7 +72,7 @@ internal class SwipeRetries {
 }
 
 /** The light trail behind a swiping finger, drawn over the keys by [KeyPlaneView]: the last [TAIL_MS] of its path,
- * shortening behind the finger (iPhone Hex's), in the keys' ink; it fades out when the finger lifts, animated as the
+ * shortening behind the finger (iPhone Tdy's), in the keys' ink; it fades out when the finger lifts, animated as the
  * strip's recording bar is, only while Android's animations are on. */
 internal class SwipeTrail(private val view: View, color: Int, width: Float) {
     private companion object {
@@ -172,7 +172,7 @@ internal class SwipeStroke(val pointer: Int) {
 internal class SwipePreview(private val post: (Runnable) -> Unit) {
     companion object {
         const val INTERVAL_MS = 70L
-        private val worker: Executor by lazy { Executors.newSingleThreadExecutor { Thread(it, "Hex swipe").apply { isDaemon = true } } }
+        private val worker: Executor by lazy { Executors.newSingleThreadExecutor { Thread(it, "Tdy swipe").apply { isDaemon = true } } }
     }
     private var inFlight = false
     private var last = 0L

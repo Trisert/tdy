@@ -165,7 +165,7 @@ class KeyboardPageTest {
     }
 
     @Test fun theLocalCurrencyTakesDsSymbol() {
-        // Off, or in a region with no symbol Hex knows, d holds Gboard's $.
+        // Off, or in a region with no symbol Tdy knows, d holds Gboard's $.
         assertEquals("$", LetterFeedback.letterSymbol('d')?.toString())
         // On, d holds the phone's own, as the ?123 page shows it.
         assertEquals("£", LetterFeedback.letterSymbol('d', currency = '£')?.toString())

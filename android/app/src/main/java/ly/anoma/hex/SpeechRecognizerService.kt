@@ -19,9 +19,9 @@ import ly.anoma.hex.speech.SpeechEnd
 import ly.anoma.hex.speech.SpeechPhase
 import ly.anoma.hex.speech.SpeechPreferences
 
-/** Labs › Dictation › Speech recognizer for apps: Hex answers apps that use Android's `SpeechRecognizer` with
+/** Labs › Dictation › Speech recognizer for apps: Tdy answers apps that use Android's `SpeechRecognizer` with
  * [HexRecognitionService]. The lab is that service's enabled state, off in the manifest: while it is off Android never
- * lists Hex as a speech recognizer, and no setting can disagree with what Android offers. */
+ * lists Tdy as a speech recognizer, and no setting can disagree with what Android offers. */
 internal object SpeechRecognizerLab {
     private fun component(context: Context) = ComponentName(context, HexRecognitionService::class.java)
 
@@ -46,19 +46,19 @@ internal object SpeechRecognizerLab {
     /** Android's error for a dictation that ended with [note] and no text. */
     fun error(note: String?) = when (note) {
         "No speech heard" -> SpeechRecognizer.ERROR_SPEECH_TIMEOUT
-        "Allow the microphone in Hex" -> SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
+        "Allow the microphone in Tdy" -> SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS
         "Microphone unavailable. Try again.", MIC_MUTED_NOTE -> SpeechRecognizer.ERROR_AUDIO
         else -> SpeechRecognizer.ERROR_CLIENT
     }
 
     /** The level [rms] (0–1 of full scale) as `onRmsChanged`'s dB, which callers draw from about -2 to 10:
-     * Hex's voiced test (−48 dBFS) reads 0.4 and full scale 10. */
+     * Tdy's voiced test (−48 dBFS) reads 0.4 and full scale 10. */
     fun rmsDb(rms: Float) = ((20 * log10(rms.coerceAtLeast(1e-5f)) + 50) / 5).coerceIn(-2f, 10f)
 }
 
 /**
  * Android's speech recognizer service: an app (a voice assistant, the companion app of a headset or smart glasses)
- * calls `startListening` and Hex records with the keyboard's dictation (the same language, style, models, custom words
+ * calls `startListening` and Tdy records with the keyboard's dictation (the same language, style, models, custom words
  * and 1-minute stop), through a connected Bluetooth headset when there is one, as every dictation does. The recording
  * stops when the app calls `stopListening`, or by itself once the speech has ended ([SpeechEnd]); the text goes back as
  * the one result. It has no window, so it runs as the app that called it does, the screen off included; the

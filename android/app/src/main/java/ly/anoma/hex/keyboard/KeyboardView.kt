@@ -13,7 +13,7 @@ import ly.anoma.hex.R
 import ly.anoma.hex.speech.SpeechPhase
 import ly.anoma.hex.typing.Suggestion
 
-/** The keyboard's root view: the strip, then the keys or the Hex menu in their place. [compact] is Labs › Keyboard ›
+/** The keyboard's root view: the strip, then the keys or the Tdy menu in their place. [compact] is Labs › Keyboard ›
  * Hardware keyboard: the strip alone, the keys left out, while a Bluetooth or USB keyboard is attached. */
 internal class KeyboardView(context: Context, private val ime: HexKeyboard, val compact: Boolean = false) : LinearLayout(context), KeyboardSurface {
     /** Labs › Keyboard › Key colors as these keys were built: another choice builds a new view. */
@@ -139,8 +139,8 @@ internal class KeyboardView(context: Context, private val ime: HexKeyboard, val 
         if (idle) keys.refreshSpace()
         strip.update()
     }
-    /** iPhone Hex's light tap as dictation starts; as the microphone closes (done, cancelled or failed), a
-     * lighter tick that iPhone Hex doesn't have, so someone using TalkBack, which is quiet while Hex records,
+    /** iPhone Tdy's light tap as dictation starts; as the microphone closes (done, cancelled or failed), a
+     * lighter tick that iPhone Tdy doesn't have, so someone using TalkBack, which is quiet while Tdy records,
      * feels both ends: a click and a tick, as Android's own pair for a gesture's start and end. */
     private fun cue(from: SpeechPhase, to: SpeechPhase) {
         fun recording(p: SpeechPhase) = p == SpeechPhase.Opening || p == SpeechPhase.Listening
@@ -151,7 +151,7 @@ internal class KeyboardView(context: Context, private val ime: HexKeyboard, val 
         }
         tap(context, ime.feedback.haptics, cue)
     }
-    /** Labs › Keyboard › Hex key on the left changed: the strip moves its Hex key to that end. */
+    /** Labs › Keyboard › Tdy key on the left changed: the strip moves its Tdy key to that end. */
     fun hexKeySideChanged() = strip.placeHexKey()
     fun setLevel(value: Float) = strip.setLevel(value)
     fun flushRollover() = keys.flushRollover()

@@ -24,7 +24,7 @@ internal object KeyLabels {
     const val REF_WIDTH = 35.43f
     const val REF_HEIGHT = 47f
     const val STRETCH = 1.17f
-    /** Hex's row-1 digit and symbol hint at the reference keycap, and its distance from the top and end. */
+    /** Tdy's row-1 digit and symbol hint at the reference keycap, and its distance from the top and end. */
     const val HINT = 9.5f
     const val HINT_TOP = 3f
     const val HINT_END = 4.5f

@@ -1,169 +1,63 @@
-# Hex
+# Tdy
 
-<a href="https://opencode.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="https://opencode.ai/brand/badges/opencode-built-with-g-dark-20.svg"><img alt="Built with OpenCode" src="https://opencode.ai/brand/badges/opencode-built-with-g-light-20.svg" height="20" /></picture></a>
+**Tdy** is an offline Android keyboard (IME) with on-device dictation. It is a fork of
+[Hex](https://github.com/anomalyco/hex) by Anomaly (MIT License, Copyright (c) 2026
+Christopher Langton): Tdy keeps Hex's Android keyboard, languages, UI and on-device
+Whisper/Parakeet engines, renames the app to Tdy, applies the **Harbor dawn** palette and
+a Penrose-triangle icon, and adds Italian dictation on **Cohere Transcribe 2.0 Nano**
+(run locally through CrispASR/ggml, no network at dictation time).
 
-Hex is local voice dictation for Mac, Windows and Linux. Hold a key, speak, and
-it pastes.
+Hex is the upstream project and remains fully credited: its original code, design and
+documentation are under the MIT License (`LICENSE`), with third-party notices in
+`THIRD_PARTY_NOTICES.md`. The original upstream README is kept in `README.hex.md`, and the
+full upstream Android specification in `android/README.hex.md`.
 
-## How it works
+## What Tdy adds to Hex
 
-- hold the shortcut, speak, then let go
-- Hex transcribes on your device and pastes into whatever app you're in
-- the first run downloads a speech model; after that nothing leaves your machine
-- experimental features live in Labs, at the bottom of the sidebar
+- **Cohere Transcribe 2.0 Nano (Italian)** via CrispASR and ggml, CPU int8, off by default
+  until its 504 MB GGUF is downloaded (SHA-256 checked); falls back to Hex's Whisper model
+  when missing or unavailable. Added under `android/app/src/main/java/ly/anoma/hex/speech/`
+  (`CrispEngine.kt`, `SpeechRouting.kt`, `Whisper.kt`, `ModelStore.kt`) and
+  `android/app/src/main/cpp/crisp_bridge.c` (`libcrispbridge.so`).
+- **Harbor dawn palette** (`#0F1A30`, `#263953`, `#62687C`, `#B28887`, `#D9AB9E`) across
+  light/dark themes, settings, keyboard key caps and accents.
+- **Penrose triangle icon** for the adaptive launcher icon (with monochrome layer), quick
+  tile, strip and voice bar.
+- App name, setup strings, diagnostics, notifications, signature default, exported words
+  metadata and docs rebranded to **Tdy**.
 
-## What it does
+Internal identifiers keep Hex's namespace (`ly.anoma.hex`, `HexKeyboard`, `HexSettings`,
+`HexTheme`, `hex-words` file format/MIME) so upstream fixes remain easy to merge. These are
+not user-facing. Hex is cited in the privacy screen, `credits.txt`, `LICENSE`,
+`THIRD_PARTY_NOTICES.md` and `README.hex.md`.
 
-- hold the shortcut to dictate, or set Shortcut mode to Tap to start and stop
-  with a press
-- the text lands at the cursor in whatever app you're in
-- Option-Shift-V pastes the last dictation again (Ctrl-Alt-V on Windows and Linux)
-- History keeps your dictations, searchable, for 7 days by default
-- Output runs every dictation through steps you choose (word replacements,
-  built-in cleanups, your own scripts, an optional OpenCode rewrite), with
-  different steps per app or website
-- Vocabulary is one list of names Hex should know; Whisper and Qwen3-ASR read
-  it while transcribing, Parakeet models read it with Labs › Vocabulary help
-  on, and the OpenCode rewrite uses it
-- Annotate records the screen while you draw and talk, on macOS, Linux and
-  Windows (GNOME Wayland needs Labs › Annotate on GNOME)
-- Turn on Labs › Screenshots on macOS to save and copy a still image.
-  If macOS or another shortcut uses ⌘⇧4, choose a different shortcut in
-  the Lab. Press your shortcut and drag to select an area, or press Space
-  and click a window. Click the thumbnail to edit. To hide details,
-  select **Redact** and drag over them, then use
-  **Copy**, **Save** or **Send to…** in the editor. The original file and
-  the initial clipboard copy still contain those details.
-  In macOS dev builds, the Lab brings screenshots and Annotate together
-  under **Capture** in the sidebar. **History** lists both. Use the
-  **Screenshots** and **Annotate** tabs to configure each separately.
-  Choose lossless PNG or set the quality for JPEG. Both default to native
-  pixels. **Scale Retina to 1x** under Image saves one pixel per point
-  without changing recording resolution. **Copy only** skips the file,
-  thumbnail and History entry, so paste the image directly instead of
-  opening it in the editor. For window shots, choose a wallpaper or transparent
-  background, padding and shadow. Use PNG to keep transparency.
-  Freeze the screen to select an area or full display from a still frame.
-  Shots are instant unless you click the timer in the picker. It counts
-  down after selection, then captures the live screen. Press Escape to
-  cancel. Under **Capture → Screenshots**, set **Timer delay** to 2s
-  (default), 3s, 5s, or 10s. **Off** hides the timer button.
-  On stable, Unified capture and
-  Auto-close screenshot cards remain separate Labs.
-  To copy text in a macOS dev build, press ⌘⇧2 or choose **Text** in
-  the picker, then drag across the text. Apple Vision recognizes it on
-  your Mac without a separate installation. Hex copies the text without
-  saving an image or adding it to History.
-- an authenticated local API and the [TypeScript SDK](sdk/typescript/README.md)
-  transcribe with the same model, for your own tools
-- Meetings records a call and writes the transcript on macOS, Windows and Linux (off by default)
-
-Output and History:
-
-<img src="docs/images/output.png" width="600" alt="Hex output: the steps every dictation runs, a Try box, and different steps per app">
-
-<img src="docs/images/history.png" width="600" alt="Hex history: past dictations, a search field, and one entry's raw transcript, app, processing and model">
-
-## Speech models
-
-Hex downloads one model the first time it runs and transcribes with it on your
-machine from then on. On an English system that's Parakeet Unified English: it
-writes while you talk, so the text is ready when you let go. Other languages
-start with the model recommended for them. That model also serves meetings and
-`hex transcribe`.
-
-Settings' picker offers more, among others:
-
-- Parakeet v3: 25 European languages, and it hears which one you speak
-- Cohere Transcribe 2: the fewest wrong words, in 14 languages, with auto-detect and word timing
-- Whisper large-v3-turbo: almost any language, and it reads your vocabulary
-- Qwen3-ASR 0.6B: Chinese and 29 more, and it reads your vocabulary
-- Nemotron 3.5 ASR: writes while you talk, in 27 languages
-- Granite Speech 5.0: IBM's model, seven languages, with punctuation
-- one-language models: ivrit.ai Whisper for Hebrew, GigaAM v3 for Russian,
-  NB-Whisper for Norwegian, KB-Whisper for Swedish, QwenCleo-ASR for Egyptian
-  Arabic
-- more English models: Parakeet v2 and Underdog Bark 3.0
-
-Add a GGUF model of your own with "Add model file…" in the picker.
-
-## Downloads
-
-Stable is the current release. Dev is the newest build of `dev` and updates
-itself from the dev channel. The [changelog](https://anoma.ly/hex/changelog)
-says what each release changed.
-
-| Platform | Stable | Dev |
-| --- | --- | --- |
-| macOS (Apple silicon) | [DMG](https://anoma.ly/hex/download/macos-arm64-dmg) | [DMG](https://anoma.ly/hex/download/dev/macos-arm64-dmg) |
-| Windows x64 | [Installer](https://anoma.ly/hex/download/windows-x64-setup) | [Installer](https://anoma.ly/hex/download/dev/windows-x64-setup) |
-| Windows ARM64 | [Installer](https://anoma.ly/hex/download/windows-arm64-setup) | [Installer](https://anoma.ly/hex/download/dev/windows-arm64-setup) |
-| Linux x86_64 | [Executable](https://anoma.ly/hex/download/linux-x64) | [Executable](https://anoma.ly/hex/download/dev/linux-x64) |
-| Linux x86_64 (Debian, Ubuntu) | [.deb](https://anoma.ly/hex/download/linux-x64-deb) | [.deb](https://anoma.ly/hex/download/dev/linux-x64-deb) |
-| Linux x86_64 (Fedora, openSUSE) | [.rpm](https://anoma.ly/hex/download/linux-x64-rpm) | [.rpm](https://anoma.ly/hex/download/dev/linux-x64-rpm) |
-| Linux ARM64 | [Executable](https://anoma.ly/hex/download/linux-arm64) | [Executable](https://anoma.ly/hex/download/dev/linux-arm64) |
-| Linux ARM64 (Debian, Ubuntu) | [.deb](https://anoma.ly/hex/download/linux-arm64-deb) | [.deb](https://anoma.ly/hex/download/dev/linux-arm64-deb) |
-| Linux ARM64 (Fedora, openSUSE) | [.rpm](https://anoma.ly/hex/download/linux-arm64-rpm) | [.rpm](https://anoma.ly/hex/download/dev/linux-arm64-rpm) |
-
-Or install with:
-
-- Homebrew: `brew install --cask anomalyco/tap/hex`
-- AUR: `yay -S hex-bin`
-- install script (Linux): `curl -fsSL https://anoma.ly/hex/install-linux.sh | sh`
-- Nix (Linux): `nix profile add github:anomalyco/hex`
-
-## Command line
-
-`hex transcribe meeting.m4a` prints a recording's transcript, whether or not
-the app is running. It reads WAV, AIFF, CAF, FLAC, MP3, AAC, Ogg, WebM, MKV, and
-MP4/M4A/MOV, including a video's soundtrack. The same `hex` controls the
-running app (`hex status`, `hex dictation`, `hex settings`); see
-[`docs/cli.md`](docs/cli.md).
-
-On macOS the CLI is inside the app. Homebrew links it for you; otherwise link
-it somewhere on your `PATH` that you own:
+## Build (Android)
 
 ```sh
-ln -s /Applications/Hex.app/Contents/MacOS/hex ~/.local/bin/hex
+cd android
+export JAVA_HOME=/home/nicola/.local/share/jdk/jdk-21.0.13.1+2
+export PATH=$JAVA_HOME/bin:$PATH
+./gradlew assembleDebug --console=plain
+./gradlew testDebugUnitTest --console=plain
 ```
 
-Linux and Windows installs put `hex` on your `PATH`.
+The debug APK is at `android/app/build/outputs/apk/debug/app-debug.apk` (applicationId
+`dev.tdy`, label Tdy). The Cohere GGUF is not bundled: the app downloads it on demand or it
+can be placed in the app's private `no_backup/` directory with its SHA-256 name.
 
-## MCP server
+## Models
 
-Hex includes a built-in local Model Context Protocol (MCP) server. `hex mcp`
-speaks MCP over stdio and serves the meetings Hex recorded on this machine,
-read-only. It runs against Hex's local data without launching the app, needs no
-API key, and sends no audio or text anywhere. Its tools are:
+- Cohere Transcribe 2.0 Nano Q8_0: 504,498,240 bytes, SHA-256
+  `190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037`,
+  from `cstr/cohere-transcribe-2.0-nano-GGUF` at revision
+  `e6ea048e799a67d0d41085ccb48d72f34a6aaecb`.
+- Prebuilt arm64 engine (`cohere-nano-engine-arm64-fast.zip`, SHA-256
+  `d64e82c6e18a36b91f3a89c8fd98f3d74c2238e4ca712c5c158a0ef875defbbf`) in
+  `android/app/src/main/assets/engine/fast/`.
 
-- `list_meetings`: recorded meetings, newest first
-- `search_transcripts`: stemmed, fuzzy, BM25-ranked search over transcripts and notes
-- `get_transcript`: a meeting as You/Them turns, optionally one time range or speaker
-- `get_meeting_notes`: the stored title and summary, when there is one
-- `get_chapters`: the topics a meeting moved through, when it has chapters
+## Credits
 
-Each meeting is also a `hex-meeting://<meeting_id>` resource holding its
-metadata, notes, and transcript as Markdown. Point an MCP client at it:
-
-```json
-{
-  "mcpServers": {
-    "hex": { "command": "hex", "args": ["mcp"] }
-  }
-}
-```
-
-The tools share their queries with `hex meetings`; see
-[`docs/transcript-cli.md`](docs/transcript-cli.md) and
-[anoma.ly/hex/mcp](https://anoma.ly/hex/mcp).
-
-More docs are in [`docs/`](docs/README.md).
-
-## Contributing
-
-We don't take pull requests. [Open an issue](https://github.com/anomalyco/hex/issues/new/choose)
-describing the bug or idea, and our agents usually turn it around fast.
-Diagnoses, redacted logs, or diff snippets are welcome in the issue; if your
-analysis shapes the fix, we credit you in the pull request that lands it.
-
-MIT licensed.
+Tdy is built on **Hex** by Anomaly — thank you to Christopher Langton and the Hex
+contributors. Hex's MIT license and copyright notice are retained in `LICENSE`; the
+upstream README and Android specification are retained in `README.hex.md` and
+`android/README.hex.md`.

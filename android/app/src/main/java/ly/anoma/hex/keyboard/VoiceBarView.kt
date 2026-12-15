@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
 /** Labs › Keyboard › Voice-only mode: the whole keyboard while its voice subtype is current. The well,
  * waveform and round keys are the strip's, so dictating from another keyboard's voice key looks the same:
  * the status and level while it records, ✓ to finish (or to start again), ✕ to go back without it.
- * [collapsed]: Labs › Keyboard › Voice bar from the Hex menu's bar in the full keyboard's place instead. It waits
- * idle with the Hex mark to start, and its first key is Show keyboard, which brings the keys back in the same field. */
+ * [collapsed]: Labs › Keyboard › Voice bar from the Tdy menu's bar in the full keyboard's place instead. It waits
+ * idle with the Tdy mark to start, and its first key is Show keyboard, which brings the keys back in the same field. */
 internal class VoiceBarView(context: Context, private val tap: () -> Unit, private val cancel: () -> Unit,
                             val collapsed: Boolean = false) : LinearLayout(context) {
     private val density = resources.displayMetrics.density
@@ -98,7 +98,7 @@ internal class VoiceBarView(context: Context, private val tap: () -> Unit, priva
         scope.visibility = if (recording) VISIBLE else GONE
         if (!recording) scope.clear()
         check.visibility = if (phase == SpeechPhase.Transcribing) GONE else VISIBLE
-        // The collapsed bar starts nothing by itself: idle, its key is the Hex key that starts a dictation.
+        // The collapsed bar starts nothing by itself: idle, its key is the Tdy key that starts a dictation.
         check.setImageResource(if (collapsed && phase == SpeechPhase.Idle) R.drawable.tdy_mark_mono else R.drawable.ic_check)
         doneKey.contentDescription = context.getString(when {
             recording -> R.string.keyboard_finish_dictation

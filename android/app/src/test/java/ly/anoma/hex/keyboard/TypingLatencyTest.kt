@@ -20,7 +20,7 @@ import org.junit.Test
  * work on our own side takes (the tap read, the word model, the strip).
  *
  * Every [KeyboardTextTarget] call is a synchronous round trip to the app on the keyboard's own main thread, and a slow
- * app answers late: Google Play reports that wait as Hex's own ANR (input dispatching timed out, up to 2 s, #3364). On a
+ * app answers late: Google Play reports that wait as Tdy's own ANR (input dispatching timed out, up to 2 s, #3364). On a
  * mid-range phone (a Galaxy A55, the report this harness was written for) that plus the per-key work on top is what a
  * person feels as typing that stutters.
  *

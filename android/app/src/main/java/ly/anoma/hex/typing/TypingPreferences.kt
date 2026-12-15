@@ -89,7 +89,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(SMART_QUOTES, false)
         set(value) { prefs.edit().putBoolean(SMART_QUOTES, value).apply() }
     /** Labs › Keyboard › Delete swiped words letter by letter: delete right after a swipe removes one letter
-     * instead of taking the word back, as iPhone Hex's experiment (#2323). Off by default. */
+     * instead of taking the word back, as iPhone Tdy's experiment (#2323). Off by default. */
     var swipeDeleteLetters: Boolean
         get() = prefs.getBoolean(SWIPE_DELETE_LETTERS, false)
         set(value) { prefs.edit().putBoolean(SWIPE_DELETE_LETTERS, value).apply() }
@@ -159,7 +159,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var compactGerman: Boolean
         get() = prefs.getBoolean(COMPACT_GERMAN, false)
         set(value) { prefs.edit().putBoolean(COMPACT_GERMAN, value).apply() }
-    /** Labs › Keyboard › Hungarian QWERTY layout: Magyar's letters on QWERTY (iPhone Hex's "QWERTY – Magyar") instead of
+    /** Labs › Keyboard › Hungarian QWERTY layout: Magyar's letters on QWERTY (iPhone Tdy's "QWERTY – Magyar") instead of
      * the standard Hungarian QWERTZ, with the same held accents. Off by default. */
     var hungarianQwerty: Boolean
         get() = prefs.getBoolean(HUNGARIAN_QWERTY, false)
@@ -196,7 +196,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var shiftedWords: Boolean
         get() = prefs.getBoolean(SHIFTED_WORDS, false)
         set(value) { prefs.edit().putBoolean(SHIFTED_WORDS, value).apply() }
-    /** Labs › Keyboard › Clipboard history: the last texts copied, kept on this phone and offered in the Hex menu
+    /** Labs › Keyboard › Clipboard history: the last texts copied, kept on this phone and offered in the Tdy menu
      * ([ly.anoma.hex.keyboard.ClipboardHistory]). Off by default; off, the clipboard is never read for it. */
     var clipboardHistory: Boolean
         get() = prefs.getBoolean(CLIPBOARD_HISTORY, false)
@@ -207,11 +207,11 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean(OFFER_COPIED, false)
         set(value) { prefs.edit().putBoolean(OFFER_COPIED, value).apply() }
     /** Labs › Keyboard › Password manager suggestions: Android's inline autofill suggestions in the
-     * strip, off by default. Hex shows the service's own chips and never reads them. */
+     * strip, off by default. Tdy shows the service's own chips and never reads them. */
     var passwordManagerSuggestions: Boolean
         get() = prefs.getBoolean(PASSWORD_MANAGER_SUGGESTIONS, false)
         set(value) { prefs.edit().putBoolean(PASSWORD_MANAGER_SUGGESTIONS, value).apply() }
-    /** Labs › Keyboard › Hex key on the left: the strip's Hex key, ✕ and the recording bar at its left end instead
+    /** Labs › Keyboard › Tdy key on the left: the strip's Tdy key, ✕ and the recording bar at its left end instead
      * of its right, for the other hand (#2800). Off by default. */
     var hexKeyLeft: Boolean
         get() = prefs.getBoolean(HEX_KEY_LEFT, false)
@@ -222,12 +222,12 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var holdSpace: HoldSpace
         get() = HoldSpace.of(prefs.getString(HOLD_SPACE, null), legacyHoldSpaceCursor)
         set(value) { prefs.edit().putString(HOLD_SPACE, value.key).apply() }
-    /** Labs › Keyboard › Volume in the Hex menu: a Volume row that opens Android's own volume panel (#2868).
+    /** Labs › Keyboard › Volume in the Tdy menu: a Volume row that opens Android's own volume panel (#2868).
      * Off by default. */
     var volumeInMenu: Boolean
         get() = prefs.getBoolean(VOLUME_IN_MENU, false)
         set(value) { prefs.edit().putBoolean(VOLUME_IN_MENU, value).apply() }
-    /** Labs › Keyboard › Recent languages first: the Hex menu's Language page lists the languages last picked there
+    /** Labs › Keyboard › Recent languages first: the Tdy menu's Language page lists the languages last picked there
      * first, after Automatic (#3603). Off by default. */
     var recentLanguagesFirst: Boolean
         get() = prefs.getBoolean(RECENT_LANGUAGES_FIRST, false)
@@ -260,12 +260,12 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
     var voiceOnly: Boolean
         get() = prefs.getBoolean(VOICE_ONLY, false)
         set(value) { prefs.edit().putBoolean(VOICE_ONLY, value).apply() }
-    /** Labs › Keyboard › Voice bar from the Hex menu: the Hex menu's Voice only collapses the keys into a dictation
+    /** Labs › Keyboard › Voice bar from the Tdy menu: the Tdy menu's Voice only collapses the keys into a dictation
      * bar in the same field, and its Show keyboard brings them back (#2869). Off by default. */
     var voiceBarFromMenu: Boolean
         get() = prefs.getBoolean(VOICE_BAR_FROM_MENU, false)
         set(value) { prefs.edit().putBoolean(VOICE_BAR_FROM_MENU, value).apply() }
-    /** Labs › Keyboard › Open as the voice bar: with Voice bar from the Hex menu on, each showing of the keyboard starts
+    /** Labs › Keyboard › Open as the voice bar: with Voice bar from the Tdy menu on, each showing of the keyboard starts
      * as the dictation bar, and Show keyboard brings the keys back until it closes (#3578). Off by default. */
     var voiceBarFirst: Boolean
         get() = prefs.getBoolean(VOICE_BAR_FIRST, false)
@@ -288,7 +288,7 @@ internal class TypingPreferences(private val prefs: SharedPreferences) {
         set(value) { prefs.edit().putString(KEY_COLOR, value.key).apply() }
     /** The colours the keys are drawn in: [keyColor] while the lab is on, else Automatic. */
     val drawnKeyColor get() = if (keyColors) keyColor else KeyColor.Automatic
-    /** Labs › Keyboard › Hardware keyboard: with a Bluetooth or USB keyboard attached, Hex keeps a strip with the mic
+    /** Labs › Keyboard › Hardware keyboard: with a Bluetooth or USB keyboard attached, Tdy keeps a strip with the mic
      * and the suggestions instead of letting Android hide the whole input view, and reads the physical keys' typing
      * through its own autocorrect ([ly.anoma.hex.keyboard.HardwareKeyboard]). Off by default; off, no physical key is
      * read and the input view is Android's to hide. */

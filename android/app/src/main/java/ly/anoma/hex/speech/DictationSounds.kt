@@ -7,14 +7,14 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 
-/** Labs › Dictation sounds' sets: desktop Hex's, in its picker order. Each folder is desktop's own
+/** Labs › Dictation sounds' sets: desktop Tdy's, in its picker order. Each folder is desktop's own
  * `resources/audio/sounds/<folder>`, packed as assets at build time. Classic and Thock have no done sound. */
 internal enum class SoundSet(val folder: String, val hasDone: Boolean) {
     Classic("classic", false), Signature("signature", true), Click("click", true), Soft("soft", true),
     Wood("wood", true), Analog("analog", true), Thock("thock", false);
 
     companion object {
-        /** Desktop Hex's default, Classic, for nothing saved or a name this build doesn't know. */
+        /** Desktop Tdy's default, Classic, for nothing saved or a name this build doesn't know. */
         fun matching(name: String?) = entries.firstOrNull { it.name == name } ?: Classic
     }
 }
@@ -22,7 +22,7 @@ internal enum class SoundSet(val folder: String, val hasDone: Boolean) {
 /** A moment of dictation that has its own sound. */
 internal enum class SoundCue(val file: String) { Start("start"), Stop("stop"), Done("done"), Cancel("cancel"), Error("error") }
 
-/** The asset [cue] plays in [set], or null when the set has none. Classic has no error of its own: like desktop Hex
+/** The asset [cue] plays in [set], or null when the set has none. Classic has no error of its own: like desktop Tdy
  * off macOS, it borrows Kalimba's. */
 internal fun soundAsset(set: SoundSet, cue: SoundCue): String? = when {
     cue == SoundCue.Done && !set.hasDone -> null
@@ -114,7 +114,7 @@ internal object DictationSounds {
         }
     }
 
-    /** The sound picker: a short dictation in [set], start, stop and done, at desktop Hex's moments. */
+    /** The sound picker: a short dictation in [set], start, stop and done, at desktop Tdy's moments. */
     fun audition(context: Context, set: SoundSet) {
         main.removeCallbacksAndMessages(this)
         load(context, set)

@@ -54,13 +54,13 @@ internal class LocalSpeech(private val app: Context) : Recognizer {
     }
 }
 
-/** The one speech model in Hex's process, shared by the keyboard and Home. It loads when a dictation
+/** The one speech model in Tdy's process, shared by the keyboard and Home. It loads when a dictation
  * starts (the downloaded model, else the bundled one, or Labs › Faster English dictation's for English),
  * stays loaded between dictations and is freed after [KEEP_MS] without one, or when Android asks for
  * memory. Nothing runs while it waits. Loading one model frees the other. */
 internal object SpeechModel {
     private const val KEEP_MS = 120_000L
-    private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "Hex speech model").apply { isDaemon = true } }
+    private val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "Tdy speech model").apply { isDaemon = true } }
     private var pending: ScheduledFuture<*>? = null
     private var handle = 0L
     /** The loaded model: the downloaded file's path, "" for the bundled one, null for none. */
@@ -95,7 +95,7 @@ internal object SpeechModel {
         fast.coerceIn(1, 4)
     }
 
-    /** The cores [threads] counts, for the pool the model keeps ([open]): 0 when Hex can't tell them apart. */
+    /** The cores [threads] counts, for the pool the model keeps ([open]): 0 when Tdy can't tell them apart. */
     internal val poolMask: Long by lazy { fastCoreMask(capacities) }
 
     /** Where dictation's threads are kept, for Labs › Diagnostics: the loaded model's pool (-1 for none, 0 for any core,

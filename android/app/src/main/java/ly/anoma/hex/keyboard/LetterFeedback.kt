@@ -113,7 +113,7 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
         private val accents = mapOf('e' to "eèéêëēėę", 'a' to "aàáâäæãåā", 'i' to "iìíîïīį",
             'o' to "oôöòóœøōõ", 'u' to "uûüùúū", 'y' to "yÿ", 'n' to "nñń", 'c' to "cçćč",
             's' to "sßśš", 'z' to "zžźż", 'l' to "lł", 'ñ' to "ñn")
-        /** Apple's Arabic callouts (iOS 26.5 simulator, iPhone Hex's Arabic): ا has أ إ آ, ي and ى have ئ, و has ؤ,
+        /** Apple's Arabic callouts (iOS 26.5 simulator, iPhone Tdy's Arabic): ا has أ إ آ, ي and ى have ئ, و has ؤ,
          * ه has ة, ء has the four seats, and ل has لا. A letter not listed holds nothing. */
         private val arabicHolds = mapOf(
             'ا' to listOf("ا", "أ", "إ", "آ"),
@@ -128,7 +128,7 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
             // Türkçe's I is ı's capital and İ is i's, so a shifted key still finds its own holds.
             val lower = LetterCase.lower(c, language)
             // Labs › Keyboard › Arabic layout: the hamza seats and the forms Arabic writes a letter in, as Apple's
-            // Arabic keyboard holds them (iPhone Hex's Arabic, #2433). Arabic has no capitals, and لا is a form of
+            // Arabic keyboard holds them (iPhone Tdy's Arabic, #2433). Arabic has no capitals, and لا is a form of
             // its own rather than two letters.
             if (language == "ar") return arabicHolds[lower].orEmpty()
             val raw = when (language) {
@@ -155,22 +155,22 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
                 KeyboardLetters.COMPACT_GERMAN -> when (lower) {
                     'a' -> "aäàáâæãåā"; 'o' -> "oöôòóœøōõ"; 'u' -> "uüûùúū"; else -> accents[lower]
                 }
-                // iPhone Hex's Portuguese long presses (KeyboardLanguage.swift), Portugal's and Brazil's
+                // iPhone Tdy's Portuguese long presses (KeyboardLanguage.swift), Portugal's and Brazil's
                 // letters first; other letters hold nothing.
                 "pt" -> when (lower) {
                     'a' -> "aáãàâäåæª"; 'e' -> "eéêèęėēë"; 'i' -> "iíîìïįī"; 'o' -> "oôóõòöœøōº"; 'u' -> "uúüùûū"
                     'c' -> "cç"; 'n' -> "nñ"; else -> null
                 }
-                // ЙЦУКЕН's two letters without keys of their own, held as on iPhone Hex.
+                // ЙЦУКЕН's two letters without keys of their own, held as on iPhone Tdy.
                 "ru" -> when (lower) { 'е' -> "её"; 'ь' -> "ьъ"; else -> null }
-                // iPhone Hex's Hungarian holds (KeyboardLanguage.swift), the same on QWERTZ and QWERTY: its own
+                // iPhone Tdy's Hungarian holds (KeyboardLanguage.swift), the same on QWERTZ and QWERTY: its own
                 // accent right after the base (ó ö ő on o, ú ü ű on u), then the neighbouring Latin ones. Its
                 // consonants hold nothing.
                 "hu", KeyboardLetters.HUNGARIAN_QWERTY -> when (lower) {
                     'a' -> "aáàâäæãåąā"; 'e' -> "eéèêëěėęē"; 'i' -> "iíîïìįī"; 'o' -> "oóöőôòõœøō"; 'u' -> "uúüűûùū"
                     else -> null
                 }
-                // iPhone Hex's Svenska holds (KeyboardLanguage.swift), Apple's Swedish options: each letter's own
+                // iPhone Tdy's Svenska holds (KeyboardLanguage.swift), Apple's Swedish options: each letter's own
                 // accents, Ö holding Ø and Ä holding Æ, and the other consonants nothing. No danish ä on a, since
                 // Swedish has ä's own key.
                 "sv" -> when (lower) {
@@ -213,7 +213,7 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
 
         // Gboard's symbols on the second and third letter rows, the same the ?123 page draws there, keyed
         // by letter so every layout keeps them wherever it draws that letter. A row-1 letter with none of
-        // its own keeps the digit Hex already offers.
+        // its own keeps the digit Tdy already offers.
         private val letterSymbols = mapOf('a' to '@', 's' to '#', 'd' to '$', 'f' to '_', 'g' to '&',
             'h' to '-', 'j' to '+', 'k' to '(', 'l' to ')', 'z' to '*', 'x' to '"', 'c' to '\'',
             'v' to ':', 'b' to ';', 'n' to '!', 'm' to '?')
@@ -256,7 +256,7 @@ internal class LetterFeedback(private val host: ViewGroup, private val paints: K
             '%' to "‰℅", '^' to "↑←↓→", '=' to "≠∞≈", '<' to "≤«‹⟨", '>' to "≥⟩»›", '•' to "♪♣♠♥♦")
         /** A symbol key's held options. With a Labs local currency in [currency]'s place, that key offers the
          * $ it replaced first and the list has no duplicate of itself. العربية's ١ to ٠ also offer the Latin
-         * digit they stand for, so a code or a number can still be typed in Hex's Arabic digits' layout. */
+         * digit they stand for, so a code or a number can still be typed in Tdy's Arabic digits' layout. */
         fun symbolHolds(c: Char, currency: Char? = null): List<String> {
             arabicDigits[c]?.let { return listOf(c.toString(), it.toString()) }
             val held = if (currency != null && c == currency) "\$" + symbols.getValue('$') else symbols[c].orEmpty()

@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import ly.anoma.hex.speech.DictationSounds
 import ly.anoma.hex.speech.SoundSet
 
-/** A sound set's name, desktop Hex's English names. */
+/** A sound set's name, desktop Tdy's English names. */
 internal val SoundSet.label get() = when (this) {
     SoundSet.Classic -> R.string.sound_set_classic
     SoundSet.Signature -> R.string.sound_set_signature
@@ -17,7 +17,7 @@ internal val SoundSet.label get() = when (this) {
     SoundSet.Thock -> R.string.sound_set_thock
 }
 
-/** What a set sounds like, as desktop Hex's sound picker says. */
+/** What a set sounds like, as desktop Tdy's sound picker says. */
 private val SoundSet.character get() = when (this) {
     SoundSet.Classic -> R.string.sound_set_classic_detail
     SoundSet.Signature -> R.string.sound_set_signature_detail
@@ -41,7 +41,7 @@ private val SoundSet.character get() = when (this) {
     }
 }
 
-/** The Sound page: desktop Hex's seven sets in its order. A tap chooses the set and plays a short dictation in it, and
+/** The Sound page: desktop Tdy's seven sets in its order. A tap chooses the set and plays a short dictation in it, and
  * the page stays open to try another, as desktop's picker does. */
 @Composable internal fun SoundSetPage(chosen: SoundSet, choose: (SoundSet) -> Unit) {
     val context = LocalContext.current

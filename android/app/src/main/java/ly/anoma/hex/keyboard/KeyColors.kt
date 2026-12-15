@@ -5,10 +5,10 @@ import android.graphics.Color
 import android.view.inputmethod.EditorInfo
 import ly.anoma.hex.R
 
-/** Labs › Keyboard › Key colors: iPhone Hex's key themes (KeyboardTheme.swift), in the same colours so the two apps
+/** Labs › Keyboard › Key colors: iPhone Tdy's key themes (KeyboardTheme.swift), in the same colours so the two apps
  * match. A theme colours the keys only: every keycap, the special keys included, a pressed key, the pop-up and the
  * held key's options, an action field's enter key and the labels. The keyboard's background, the strip, the emoji
- * panel's grid and the Hex menu keep the system's light or dark. Automatic is the keys as they always were. */
+ * panel's grid and the Tdy menu keep the system's light or dark. Automatic is the keys as they always were. */
 internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColorSet?) {
     Automatic("automatic", R.string.settings_automatic, null),
     /** Black keys with white labels, on whichever background the phone shows. */
@@ -44,7 +44,7 @@ internal enum class KeyColor(val key: String, val label: Int, val keys: KeyColor
     }
 }
 
-/** One theme's key colours (0xRRGGBB, opaque), the same in light and dark: iPhone Hex's KeyboardThemeColors, named
+/** One theme's key colours (0xRRGGBB, opaque), the same in light and dark: iPhone Tdy's KeyboardThemeColors, named
  * as there. Android has one pressed state for every key, so the iPhone's held steps are not used, except the special
  * key's held step as the pop-up's rim. */
 internal class KeyColorSet(val darkLabels: Boolean = false, keyFill: Int, keyPressedFill: Int, functionHeldFill: Int,
@@ -59,7 +59,7 @@ internal class KeyColorSet(val darkLabels: Boolean = false, keyFill: Int, keyPre
     /** A label or icon on a key, its pop-up or a held key's options. */
     val ink = if (darkLabels) Color.BLACK else Color.WHITE
     /** Row 1's digits, the space bar's language and a phone key's letters: white at 0.7 on tinted keys keeps 5:1 or
-     * more, and on White iPhone Hex's grey. */
+     * more, and on White iPhone Tdy's grey. */
     val quiet = if (darkLabels) opaque(0x525763) else 0xB3FFFFFF.toInt()
     private companion object { fun opaque(rgb: Int) = rgb or 0xFF000000.toInt() }
 }
@@ -78,7 +78,7 @@ internal class KeyPaints(context: Context, val color: KeyColor) {
     /** A held key's chosen option: Automatic inverts it; a theme puts it on a lighter square, as on iPhone. */
     val choice = set?.accentSelectFill ?: context.getColor(R.color.ink)
     val choiceInk = set?.ink ?: context.getColor(R.color.page)
-    /** Enter in a field whose action is Send, Go, Search or Done (iPhone Hex's action keys): the theme's action
+    /** Enter in a field whose action is Send, Go, Search or Done (iPhone Tdy's action keys): the theme's action
      * colour under a white symbol. Null for Automatic, whose enter key stays a special key. */
     fun action(editorAction: Int): Int? = set?.actionFill?.takeIf { isAction(editorAction) }
     val actionPressed get() = set?.actionPressedFill ?: pressed

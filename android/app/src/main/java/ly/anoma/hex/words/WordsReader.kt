@@ -18,7 +18,7 @@ internal sealed interface WordsRead {
                     val skipped: List<WordsSkip>) : WordsRead
 }
 
-/** Reads a Hex words file's bytes exactly as docs/specs/hex-words.md's "Reading, step by step" says. Pure: no
+/** Reads a Tdy words file's bytes exactly as docs/specs/hex-words.md's "Reading, step by step" says. Pure: no
  * file, log or network. */
 internal object WordsReader {
     const val MAX_BYTES = 8 * 1024 * 1024

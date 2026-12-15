@@ -118,22 +118,22 @@ internal object KeyboardMetrics {
     const val STRIP = 44.25f
     /** Row 1's touch targets reach this far above its cell, into the strip (Gboard's reach about 2 dp). */
     const val ROW1_REACH = 2f
-    /** Where the strip's words and the Hex mark centre, from its top (Gboard's mic: 21.7 dp). */
+    /** Where the strip's words and the Tdy mark centre, from its top (Gboard's mic: 21.7 dp). */
     const val STRIP_CENTER = 21.7f
     const val ROW = 58.9f
     const val KEY_HEIGHT = 47f
     /** Under row 4's cell, above the system's bar: with half a row gap it is Gboard's 12.2 dp. */
     const val BOTTOM = 6.25f
-    // Turned, Gboard's rows are 43 dp apart with 39 dp keycaps (it goes full screen; Hex doesn't).
+    // Turned, Gboard's rows are 43 dp apart with 39 dp keycaps (it goes full screen; Tdy doesn't).
     const val STRIP_LANDSCAPE = 38f
     const val STRIP_CENTER_LANDSCAPE = 19f
     const val ROW_LANDSCAPE = 43f
     const val KEY_HEIGHT_LANDSCAPE = 39f
     const val BOTTOM_LANDSCAPE = 2f
     const val CORNER = 7f
-    /** The Hex key's target at the strip's trailing end: its centre is where Gboard's mic is. */
+    /** The Tdy key's target at the strip's trailing end: its centre is where Gboard's mic is. */
     const val HEX_KEY = 42.7f
-    /** The Hex key's circle when pressed or dictating, and the recording bar's height. */
+    /** The Tdy key's circle when pressed or dictating, and the recording bar's height. */
     const val PILL = 34f
     const val MARK = 24f
     const val MENU_ROWS = 4
@@ -151,7 +151,7 @@ internal object KeyboardMetrics {
     const val DELETE_REPEAT_EVERY = 50L
     /** A key held this long shows what it holds (Gboard's long press: between 300 and 350 ms). */
     const val HOLD_MS = 300L
-    /** A key held still this long dictates, as the Hex key does (SwiftKey layout's comma). */
+    /** A key held still this long dictates, as the Tdy key does (SwiftKey layout's comma). */
     const val TALK_HOLD_MS = 350L
     /** Gboard's pads: 53.3 dp keys on the letters' 58.9 dp rows (a 5.7 dp gap between rows). */
     const val PAD_ROW_GAP = 5.7f

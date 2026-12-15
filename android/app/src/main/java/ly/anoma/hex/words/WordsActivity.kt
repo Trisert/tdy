@@ -20,10 +20,10 @@ import ly.anoma.hex.HexTheme
 import java.io.File
 import kotlin.concurrent.thread
 
-/** Where a Hex words file arrives: Android's VIEW (Files, a mail app) and SEND (the share sheet), and Settings'
+/** Where a Tdy words file arrives: Android's VIEW (Files, a mail app) and SEND (the share sheet), and Settings'
  * Open a words file…. It reads the file through a private copy and shows the review sheet; nothing changes until
  * Add. No persistable permission is taken, and only a content address is read, never a file path, which could
- * name Hex's own files. */
+ * name Tdy's own files. */
 class WordsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,7 +81,7 @@ internal class WordsModel : ViewModel() {
         }
     }
 
-    /** Copies the file into Hex's private cache, at most 8 MiB and one byte, then reads the copy. */
+    /** Copies the file into Tdy's private cache, at most 8 MiB and one byte, then reads the copy. */
     private fun read(context: Context, uri: Uri): WordsRead? {
         val folder = File(context.cacheDir, "words-in").apply { mkdirs() }
         // A copy left by a sheet the system closed without asking us.

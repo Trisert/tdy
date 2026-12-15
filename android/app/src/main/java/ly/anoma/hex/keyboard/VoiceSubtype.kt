@@ -11,7 +11,7 @@ import android.view.inputmethod.InputMethodSubtype
 import ly.anoma.hex.R
 
 /** Labs › Keyboard › Voice-only mode: a "voice" subtype other keyboards switch to for dictation alone.
- * It is registered at runtime, never in input_method.xml, so Hex with the lab off is the keyboard it was. */
+ * It is registered at runtime, never in input_method.xml, so Tdy with the lab off is the keyboard it was. */
 internal object VoiceOnly {
     /** The subtype's mode, which [shows] reads back to tell the voice bar from the full keyboard. */
     const val MODE = "voice"
@@ -22,11 +22,11 @@ internal object VoiceOnly {
     /** Whether the bar replaces the keyboard: the lab is on and the current subtype is the voice one. */
     fun shows(lab: Boolean, subtypeMode: String?) = lab && subtypeMode == MODE
 
-    /** Labs › Keyboard › Voice bar from the Hex menu: the keys stay collapsed into the bar while the lab is on and the
+    /** Labs › Keyboard › Voice bar from the Tdy menu: the keys stay collapsed into the bar while the lab is on and the
      * menu's Voice only collapsed them, except in a password field, which always gets its keys. */
     fun collapses(lab: Boolean, collapsed: Boolean, secure: Boolean) = lab && collapsed && !secure
 
-    /** Labs › Keyboard › Open as the voice bar: a new showing starts collapsed only with it and Voice bar from the Hex
+    /** Labs › Keyboard › Open as the voice bar: a new showing starts collapsed only with it and Voice bar from the Tdy
      * menu both on, so Show keyboard and the menu's Voice only still move between the two (#3578). */
     fun opensCollapsed(menuLab: Boolean, firstLab: Boolean) = menuLab && firstLab
 
@@ -57,7 +57,7 @@ internal object VoiceOnly {
         }
     }
 
-    /** Android 14's explicit list: Hex's full keyboard subtype and the voice subtype, or the implicit set. */
+    /** Android 14's explicit list: Tdy's full keyboard subtype and the voice subtype, or the implicit set. */
     private fun setExplicitlyEnabled(context: Context, enabled: Boolean) {
         if (!enabled) { setExplicit(context, intArrayOf()); return }
         val manager = context.getSystemService(InputMethodManager::class.java) ?: return
@@ -73,7 +73,7 @@ internal object VoiceOnly {
         }
     }
 
-    /** Android 12 and 13 can't enable an added subtype: Android's Hex subtype screen lets the person tick it. */
+    /** Android 12 and 13 can't enable an added subtype: Android's Tdy subtype screen lets the person tick it. */
     private fun openSubtypeSettings(context: Context) {
         try {
             context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SUBTYPE_SETTINGS)
@@ -83,7 +83,7 @@ internal object VoiceOnly {
         }
     }
 
-    /** Android 14's explicit set: Hex's full keyboard subtype and the voice subtype. Null when the IME isn't
+    /** Android 14's explicit set: Tdy's full keyboard subtype and the voice subtype. Null when the IME isn't
      * listed yet, so the system's implicit defaults stay instead of dropping the full keyboard. */
     private fun enabledSubtypes(manager: InputMethodManager, context: Context): IntArray? {
         val id = imeId(context)

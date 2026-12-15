@@ -83,7 +83,7 @@ class LocalCurrencyTest {
 
     @Test fun aRegionWithoutACurrencyKeepsDollars() {
         // Antarctica has a country and no currency: the lookup either returns null for it or rejects the
-        // region, and either way Hex keeps $. A region that is not a country (Latin America's 419) keeps it
+        // region, and either way Tdy keeps $. A region that is not a country (Latin America's 419) keeps it
         // the same way.
         assertNull(LocalCurrency.symbol(listOf(Locale.forLanguageTag("en-AQ"))))
         assertNull(LocalCurrency.symbol(listOf(Locale.forLanguageTag("es-419"))))

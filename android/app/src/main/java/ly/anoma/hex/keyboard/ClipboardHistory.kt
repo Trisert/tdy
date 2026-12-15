@@ -24,10 +24,10 @@ internal object ClipboardRules {
     const val MAX_LENGTH = 10_000
     /** ClipDescription.EXTRA_IS_SENSITIVE from Android 13; password managers set the same key below it. */
     const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
-    /** On Hex's own copies (Home's Copy, the Quick Settings tile, Diagnostics), so a dictation never joins the history. */
+    /** On Tdy's own copies (Home's Copy, the Quick Settings tile, Diagnostics), so a dictation never joins the history. */
     const val OWN = "ly.anoma.hex.extra.OWN_COPY"
 
-    /** Whether a copy is kept: text only, never one marked sensitive or Hex's own, none copied while a password field
+    /** Whether a copy is kept: text only, never one marked sensitive or Tdy's own, none copied while a password field
      * or a field that asks not to be learned from is open, and nothing blank or very long. */
     fun keeps(text: String?, isText: Boolean, sensitive: Boolean, own: Boolean, secureField: Boolean, noLearning: Boolean) =
         isText && !sensitive && !own && !secureField && !noLearning &&
@@ -36,7 +36,7 @@ internal object ClipboardRules {
     /** A clip's description marks it sensitive: the Android 13 constant and the literal key password managers set below
      * it are the same key. [extra] reads one boolean of the description's extras. */
     fun sensitive(extra: (String) -> Boolean) = extra(SENSITIVE)
-    /** A clip is one of Hex's own copies ([hexClip]). */
+    /** A clip is one of Tdy's own copies ([hexClip]). */
     fun own(extra: (String) -> Boolean) = extra(OWN)
 
     /** [text] copied at [at]: a text kept already moves to the top and keeps its pin. */
@@ -70,13 +70,13 @@ internal object ClipboardRules {
     fun preview(text: String) = text.lines().map(String::trim).filter(String::isNotEmpty).joinToString("\n")
 }
 
-/** Whether Hex listens for copies at all: only while the lab is on. Off, the listener is never added and the
+/** Whether Tdy listens for copies at all: only while the lab is on. Off, the listener is never added and the
  * clipboard is never read, as before the lab existed; turning it off removes the listener and deletes every text. */
 internal class ClipboardKeeper(private val enabled: () -> Boolean, private val listen: (Boolean) -> Unit,
                                private val read: () -> Unit, private val forget: () -> Unit) {
     var listening = false
         private set
-    /** The lab's setting, as Hex starts or as it changes. */
+    /** The lab's setting, as Tdy starts or as it changes. */
     fun sync() {
         val on = enabled()
         if (on == listening) return
@@ -90,7 +90,7 @@ internal class ClipboardKeeper(private val enabled: () -> Boolean, private val l
     fun stop() { if (listening) { listening = false; listen(false) } }
 }
 
-/** A copy Hex makes itself (a dictation, a diagnostics report), marked so Clipboard history never keeps it. */
+/** A copy Tdy makes itself (a dictation, a diagnostics report), marked so Clipboard history never keeps it. */
 internal fun hexClip(label: CharSequence, text: CharSequence): ClipData = ClipData.newPlainText(label, text).apply {
     description.extras = PersistableBundle().apply { putBoolean(ClipboardRules.OWN, true) }
 }
@@ -160,7 +160,7 @@ internal object ClipboardHistory {
     private var seen = 0L
 
     private val persistence = ClipboardPersistence<Snapshot>(
-        executor = Executors.newSingleThreadExecutor { Thread(it, "Hex clipboard history").apply { isDaemon = true } },
+        executor = Executors.newSingleThreadExecutor { Thread(it, "Tdy clipboard history").apply { isDaemon = true } },
         write = ::writeSnapshot,
     )
 

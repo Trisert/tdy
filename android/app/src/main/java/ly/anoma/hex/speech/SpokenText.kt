@@ -7,7 +7,7 @@ import java.util.Locale
 internal object SpokenText {
     /** Custom vocabulary's Word replacements, Labs › Learn from my fixes' fixes (a Word replacement wins over a fix
      * for the same heard words), custom vocabulary, spoken symbols and counts, cleanup, the style,
-     * the vocabulary's spellings again (a style can capitalize "iPhone"), then Lowercase, the same wherever Hex
+     * the vocabulary's spellings again (a style can capitalize "iPhone"), then Lowercase, the same wherever Tdy
      * dictates. Fixes go first, on the raw transcript, so a learned spelling reaches every later stage unchanged.
      * Translation already happened in Whisper, so a translated dictation is English. */
     fun format(raw: String, options: SpeechOptions): String {

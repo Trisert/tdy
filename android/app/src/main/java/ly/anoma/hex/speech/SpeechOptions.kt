@@ -11,13 +11,13 @@ internal enum class Style { Polished, Casual, Notes, Verbatim }
  * [DictationLanguage]; a language can be dictated without a layout of its own, and a layout can have keys
  * without a typing model of its own yet ([hasModel] false): Русский's ЙЦУКЕН, Magyar's QWERTZ, Svenska's
  * QWERTY and Türkçe's Q type their letters as tapped. العربية is Labs › Keyboard › Arabic layout ([labs], off): its keys type as tapped too,
- * as iPhone Hex's Arabic does. */
+ * as iPhone Tdy's Arabic does. */
 internal enum class Spoken(val code: String, val label: String, val hasModel: Boolean = true, val labs: Boolean = false) {
     English("en", "English"), Spanish("es", "Español"), German("de", "Deutsch"), Norwegian("no", "Norsk"),
     French("fr", "Français"), Italian("it", "Italiano"), Portuguese("pt", "Português"),
     Russian("ru", "Русский", hasModel = false), Hungarian("hu", "Magyar", hasModel = false),
     Swedish("sv", "Svenska", hasModel = false), Turkish("tr", "Türkçe", hasModel = false),
-    // Apple's Arabic keyboard's rows and holds, as iPhone Hex draws them (iOS KeyboardLanguage.swift, #2433):
+    // Apple's Arabic keyboard's rows and holds, as iPhone Tdy draws them (iOS KeyboardLanguage.swift, #2433):
     // Arabic writes without capitals, so shift types the same letters, and its digits are Eastern Arabic.
     Arabic("ar", "العربية", hasModel = false, labs = true);
 
@@ -41,7 +41,7 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
     English("en", "English", Spoken.English), Spanish("es", "Español", Spoken.Spanish),
     German("de", "Deutsch", Spoken.German), Norwegian("no", "Norsk", Spoken.Norwegian),
     French("fr", "Français", Spoken.French), Italian("it", "Italiano", Spoken.Italian), Dutch("nl", "Nederlands", null),
-    // One entry for Brazil and Portugal: Whisper has a single "pt", and Hex has no regional rules. Its typing
+    // One entry for Brazil and Portugal: Whisper has a single "pt", and Tdy has no regional rules. Its typing
     // model is Brazil's, with Portugal's spellings among its real words (benchmark/typing/README.md).
     Portuguese("pt", "Português", Spoken.Portuguese),
     // Polish has no layout of its own yet: its letters are held on the English keys. Russian has its ЙЦУКЕН
@@ -56,17 +56,17 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
             else -> entries.firstOrNull { it.code == code }
         }
         /** Automatic: the keyboard's layout when one is chosen there, as iPhone dictation follows the
-         * keyboard's language, else the first of the phone's languages Hex dictates, else English. */
+         * keyboard's language, else the first of the phone's languages Tdy dictates, else English. */
         fun automatic(keyboard: Spoken?, system: List<String>): DictationLanguage =
             entries.firstOrNull { keyboard != null && it.layout == keyboard }
                 ?: system.firstNotNullOfOrNull(::matching) ?: English
         /** Labs › Automatic listens for the language: the languages Automatic chooses among, at most three. Its own
          * language ([keyboard], [automatic]'s) comes first and is kept unless the speech is clearly another; then the
-         * phone's other languages Hex dictates, in the phone's order; then the last one picked by hand ([picked]). Bokmål
-         * and Nynorsk are one ([matching]); Danish, which Hex doesn't dictate, never counts. */
+         * phone's other languages Tdy dictates, in the phone's order; then the last one picked by hand ([picked]). Bokmål
+         * and Nynorsk are one ([matching]); Danish, which Tdy doesn't dictate, never counts. */
         fun candidates(keyboard: DictationLanguage, system: List<String>, picked: DictationLanguage?): List<DictationLanguage> =
             (listOf(keyboard) + system.mapNotNull(::matching) + listOfNotNull(picked)).distinct().take(3)
-        /** Labs › Keyboard › Recent languages first: how many hand-picked languages lead the Hex menu's Language page. */
+        /** Labs › Keyboard › Recent languages first: how many hand-picked languages lead the Tdy menu's Language page. */
         const val RECENT_LIMIT = 3
         /** The Language page's order with the lab on: [recent] (newest first), then every other language in its usual order. */
         fun recentFirst(recent: List<DictationLanguage>): List<DictationLanguage> = (recent + entries).distinct()
@@ -76,15 +76,15 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
     }
 }
 
-/** What setup says about the dictation language: [spoken], the phone's first language in its own name when Hex can't
- * dictate it ([unsupported]), and the phone's other languages Hex dictates, a hold of the space bar away ([others]).
+/** What setup says about the dictation language: [spoken], the phone's first language in its own name when Tdy can't
+ * dictate it ([unsupported]), and the phone's other languages Tdy dictates, a hold of the space bar away ([others]).
  * A language chosen in Settings or a pinned layout is the reason itself ([automatic] false), so neither carries the rest. */
 internal data class PhoneLanguage(val spoken: DictationLanguage, val unsupported: String? = null,
                                   val others: List<DictationLanguage> = emptyList(), val automatic: Boolean = true,
                                   /** Labs › Automatic listens for the language: the languages it chooses among, when several. */
                                   val listensAmong: List<DictationLanguage> = emptyList())
 
-/** The phone's languages, in the person's order: Android's system list, never Hex's own App language. From Android 13
+/** The phone's languages, in the person's order: Android's system list, never Tdy's own App language. From Android 13
  * an app language is folded into the process's configuration, Resources.getSystem()'s included, so only
  * LocaleManager still has the system's own list. */
 internal fun systemLocales(context: Context): List<Locale> {
@@ -172,7 +172,7 @@ internal class SpeechPreferences(private val context: Context) {
             if (value != null) edit.putString("picked", value.code)
             edit.apply()
         }
-    /** Labs › Keyboard › Recent languages first: the languages last picked by hand in the Hex menu, newest first.
+    /** Labs › Keyboard › Recent languages first: the languages last picked by hand in the Tdy menu, newest first.
      * Only language codes; recorded only while the lab is on and kept while it is off. */
     var recentLanguages: List<DictationLanguage>
         get() = prefs.getString("recentLanguages", null)?.split(',').orEmpty()

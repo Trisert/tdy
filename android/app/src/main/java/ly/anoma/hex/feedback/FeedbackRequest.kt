@@ -61,7 +61,7 @@ internal data class FeedbackContext(val version: String, val build: String, val 
  * with an Idempotency-Key made when the person tapped Send and reused for every retry of it. */
 internal class FeedbackRequest(draft: FeedbackDraft, context: FeedbackContext, installId: () -> String,
                                val idempotencyKey: String = UUID.randomUUID().toString(),
-                               val boundary: String = "hex-feedback-" + UUID.randomUUID()) {
+                               val boundary: String = "tdy-feedback-" + UUID.randomUUID()) {
     val payload: String = json(payload(draft, context, installId))
     val pictures: List<Int> = draft.pictures.map { it.size }
     val contentType = "multipart/form-data; boundary=$boundary"
@@ -75,7 +75,7 @@ internal class FeedbackRequest(draft: FeedbackDraft, context: FeedbackContext, i
         line()
         draft.pictures.forEachIndexed { n, jpeg ->
             line("--$boundary")
-            line("Content-Disposition: form-data; name=\"screenshot\"; filename=\"hex-${n + 1}.jpg\"")
+            line("Content-Disposition: form-data; name=\"screenshot\"; filename=\"tdy-${n + 1}.jpg\"")
             line("Content-Type: image/jpeg")
             line()
             write(jpeg)
@@ -88,8 +88,8 @@ internal class FeedbackRequest(draft: FeedbackDraft, context: FeedbackContext, i
     val headers get() = mapOf("Content-Type" to contentType, "Idempotency-Key" to idempotencyKey, "Accept" to "application/json")
 
     companion object {
-        /** Nothing Hex promises stays on the phone (dictations, transcripts, recordings, vocabulary, learned
-         * corrections), no logs and no user (Hex has no accounts). Without an email: anonymous, so no email and
+        /** Nothing Tdy promises stays on the phone (dictations, transcripts, recordings, vocabulary, learned
+         * corrections), no logs and no user (Tdy has no accounts). Without an email: anonymous, so no email and
          * no install id (which is made only for a send with an email). */
         fun payload(draft: FeedbackDraft, context: FeedbackContext, installId: () -> String): Map<String, Any> {
             fun clip(s: String) = s.take(FeedbackLimits.TEXT)
@@ -102,7 +102,7 @@ internal class FeedbackRequest(draft: FeedbackDraft, context: FeedbackContext, i
                 out["email"] = draft.email.trim()
                 out["install_id"] = installId()
             }
-            out["app"] = linkedMapOf("name" to "Hex", "version" to clip(context.version), "build" to clip(context.build))
+            out["app"] = linkedMapOf("name" to "Tdy", "version" to clip(context.version), "build" to clip(context.build))
             out["device"] = linkedMapOf("platform" to "android", "os" to clip(context.os), "model" to clip(context.model),
                 "locale" to clip(context.locale))
             out["metadata"] = context.metadata

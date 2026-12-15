@@ -8,12 +8,12 @@ internal data class LearnedFix(val heard: String, val meant: String, val inUse: 
 
 internal class WordsWritten(val bytes: ByteArray, val terms: Int, val replacements: Int, val notExported: List<WordsSkip>)
 
-/** Writes a phone's Hex words file (docs/specs/hex-words.md, "Writing"): Custom vocabulary's terms, the Word
+/** Writes a phone's Tdy words file (docs/specs/hex-words.md, "Writing"): Custom vocabulary's terms, the Word
  * replacements and, with [includeLearned], the learned fixes in use marked `learned: true`. Text is written
  * cleaned, and every entry a reader would skip is left out by the reader's own rules, in its order, and counted.
  * UTF-8 without a byte order mark, non-ASCII as itself rather than `\u` escapes. */
 internal object WordsWriter {
-    const val APP = "Hex for Android"
+    const val APP = "Tdy for Android"
     const val FILE_NAME = "hex-words.hexwords"
     const val MIME_TYPE = "application/vnd.anomaly.hex-words+json"
 

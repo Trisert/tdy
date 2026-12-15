@@ -3,7 +3,7 @@ package ly.anoma.hex.speech
 /** Labs › Signature: the one line added to the end of a keyboard dictation before it goes in. */
 internal object Signature {
     /** The signature a new install starts with. */
-    const val DEFAULT_TEXT = "Sent from Hex"
+    const val DEFAULT_TEXT = "Sent from Tdy"
 
     /** The longest signature a person may save, in characters. */
     const val MAX_CHARS = 200
@@ -23,7 +23,7 @@ internal object Signature {
 
     /** Whether the text already carries the signature where the lab would put it: it is only the signature; the
      * signature follows a line break with nothing but spaces or tabs in between; or, on the same line, it follows
-     * a space. A signature that merely ends a line of prose, such as "Hex" in "I love Hex", does not make the line
+     * a space. A signature that merely ends a line of prose, such as "Tdy" in "I love Tdy", does not make the line
      * signed on its own line, though it does read as signed at the end of the same line. */
     private fun alreadySigned(text: String, signature: String, sameLine: Boolean): Boolean {
         if (text == signature) return true

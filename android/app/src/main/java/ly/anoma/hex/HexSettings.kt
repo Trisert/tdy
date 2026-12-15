@@ -270,7 +270,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
         if (phase != SpeechPhase.Idle) cancel(); page = next
     }
     BackHandler(page != Page.Home) { open(page.parent) }
-    // Home's dictation result, painted over in the form's picture of Hex: a transcript never leaves the phone.
+    // Home's dictation result, painted over in the form's picture of Tdy: a transcript never leaves the phone.
     var transcriptCard by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     var transcriptCut by remember { mutableStateOf(false) }
     // With Labs › Keyboard › Test keyboard on Home, what was typed there is painted over too.
@@ -354,7 +354,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                             transcriptCut = transcriptCard!!.height < it.size.height - 1 || transcriptCard!!.width < it.size.width - 1
                         }) {
                             SelectionContainer { Label(transcript, mod = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp), lines = Int.MAX_VALUE) }
-                            // iPhone Hex's Copy and Clear. Android 13 and later show their own copied preview.
+                            // iPhone Tdy's Copy and Clear. Android 13 and later show their own copied preview.
                             Row(Modifier.padding(horizontal = 4.dp)) {
                                 Action(stringResource(if (copied) R.string.home_copied else R.string.home_copy)) {
                                     context.getSystemService(ClipboardManager::class.java)
@@ -399,7 +399,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 selectedLanguage?.label ?: stringResource(R.string.settings_automatic), { open(Page.Language) })
                         }
                         Card {
-                            // Whisper translates only into English, and Hex offers it only for Spanish: say which pair, and when
+                            // Whisper translates only into English, and Tdy offers it only for Spanish: say which pair, and when
                             // the Dictation language means the switch does nothing.
                             Toggle(stringResource(R.string.settings_translate), stringResource(when {
                                 !translatable -> R.string.settings_translate_needs_spanish
@@ -503,7 +503,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                         Label(stringResource(R.string.settings_privacy_speech_requests), muted = true, size = 14, lines = Int.MAX_VALUE)
                         Label(stringResource(R.string.settings_privacy_speech_recognizer), muted = true, size = 14, lines = Int.MAX_VALUE)
                         Label(stringResource(R.string.settings_privacy_feedback), muted = true, size = 14, lines = Int.MAX_VALUE)
-                        // Hex Preview's update check; Play builds have none.
+                        // Tdy Preview's update check; Play builds have none.
                         stringResource(R.string.settings_privacy_updates).takeIf { it.isNotEmpty() }?.let {
                             Label(it, muted = true, size = 14, lines = Int.MAX_VALUE)
                         }
@@ -749,7 +749,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     shiftedWords) { typing.shiftedWords = it }
                                 Rule()
                                 // Labs › Keyboard › Adaptive touch: off, the keys read the drawn centres and learn nothing;
-                                // what was learned stays on the phone until Reset touch learning or Delete what Hex learned.
+                                // what was learned stays on the phone until Reset touch learning or Delete what Tdy learned.
                                 Toggle(stringResource(R.string.adaptive_touch), stringResource(R.string.adaptive_touch_detail),
                                     adaptiveTouch, noteLines = Int.MAX_VALUE) { typing.adaptiveTouch = it }
                                 touchStatus?.let { (taps, active) ->
@@ -799,19 +799,19 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                     SpeechRequests.setEnabled(context, it); speechRequests = it
                                 }
                                 Rule()
-                                // Labs › Keyboard › Voice bar from the Hex menu: off, the Hex menu has no Voice only.
+                                // Labs › Keyboard › Voice bar from the Tdy menu: off, the Tdy menu has no Voice only.
                                 Toggle(stringResource(R.string.voice_bar_from_menu), stringResource(R.string.voice_bar_from_menu_detail),
                                     voiceBarFromMenu) { typing.voiceBarFromMenu = it }
                                 Rule()
-                                // Labs › Keyboard › Open as the voice bar: needs Voice bar from the Hex menu; off, the keys show as before.
+                                // Labs › Keyboard › Open as the voice bar: needs Voice bar from the Tdy menu; off, the keys show as before.
                                 Toggle(stringResource(R.string.voice_bar_first), stringResource(R.string.voice_bar_first_detail),
                                     voiceBarFirst, noteLines = Int.MAX_VALUE) { typing.voiceBarFirst = it }
                                 Rule()
-                                // Labs › Keyboard › Hex key on the left: off, the Hex key stays at the strip's right end.
+                                // Labs › Keyboard › Tdy key on the left: off, the Tdy key stays at the strip's right end.
                                 Toggle(stringResource(R.string.hex_key_left), stringResource(R.string.hex_key_left_detail),
                                     hexKeyLeft) { typing.hexKeyLeft = it }
                                 Rule()
-                                // Labs › Keyboard › Volume in the Hex menu: off, the Hex menu has no Volume row.
+                                // Labs › Keyboard › Volume in the Tdy menu: off, the Tdy menu has no Volume row.
                                 Toggle(stringResource(R.string.volume_in_menu), stringResource(R.string.volume_in_menu_detail),
                                     volumeInMenu) { typing.volumeInMenu = it }
                                 Rule()
@@ -826,7 +826,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 // Labs › Keyboard › Keypress vibration strength: off, typing taps are the phone's usual tap.
                                 KeyVibrationRows(typing, revision)
                                 Rule()
-                                // Labs › Keyboard › Key colors: iPhone Hex's key themes, the keys only. Off, the keys are
+                                // Labs › Keyboard › Key colors: iPhone Tdy's key themes, the keys only. Off, the keys are
                                 // Automatic's whatever Color says; the choice is kept for the next time it is on.
                                 Toggle(stringResource(R.string.key_colors), null, keyColors) { typing.keyColors = it }
                                 if (keyColors) {
@@ -838,7 +838,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 Toggle(stringResource(R.string.test_keyboard_on_home), stringResource(R.string.test_keyboard_on_home_detail),
                                     testOnHome) { typing.testKeyboardOnHome = it }
                             }
-                            // Hex Preview and debug builds only.
+                            // Tdy Preview and debug builds only.
                             if (BuildConfig.DIAGNOSTICS) {
                                 Label(stringResource(R.string.labs_troubleshooting), muted = true, size = 14,
                                     mod = Modifier.padding(start = 16.dp))

@@ -11,7 +11,7 @@ class HoldSpaceTest {
     @Test fun noChoiceIsTodaysLanguageList() {
         assertEquals(HoldSpace.Languages, HoldSpace.of(null))
         assertEquals(HoldSpace.Languages, HoldSpace.of(""))
-        // A choice a later Hex made, or one this version doesn't know, is never a surprise: today's list.
+        // A choice a later Tdy made, or one this version doesn't know, is never a surprise: today's list.
         assertEquals(HoldSpace.Languages, HoldSpace.of("shortcuts"))
         assertEquals(HoldSpace.Languages, HoldSpace.of(null, legacyCursor = false))
     }

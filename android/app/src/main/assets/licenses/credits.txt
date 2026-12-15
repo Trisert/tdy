@@ -1,3 +1,4 @@
+Tdy is a fork of Hex by Anomaly (https://github.com/anomalyco/hex), MIT License, Copyright (c) 2026 Christopher Langton; see LICENSE and THIRD_PARTY_NOTICES.md.
 Whisper model weights by OpenAI; Q5_1 conversion distributed by Georgi Gerganov. MIT.
 whisper.cpp and ggml by Georgi Gerganov and contributors. MIT.
 Faster English dictation (Labs): Parakeet TDT-CTC 110M model weights by NVIDIA, CC BY 4.0, converted to GGUF and

@@ -3,7 +3,7 @@ package ly.anoma.hex.speech
 import java.util.Locale
 
 /** A word as people read it: letters and digits, with apostrophes inside it ("don't"), and where it sits in
- * its text. The dictation side of iPhone Hex's DictationEditInference, kept pure so tests need no keyboard. */
+ * its text. The dictation side of iPhone Tdy's DictationEditInference, kept pure so tests need no keyboard. */
 internal class DictationWord(val text: String, val start: Int, val end: Int)
 
 internal object DictationText {
@@ -118,7 +118,7 @@ internal object DictationEdits {
     const val maxWords = 400
     const val maxPairWords = 3
 
-    /** iPhone Hex's DictationEditClassifier: kept, edited with plausible word pairs, rewritten, deleted or
+    /** iPhone Tdy's DictationEditClassifier: kept, edited with plausible word pairs, rewritten, deleted or
      * undone. Null when there is nothing to judge (no words, or far too long). */
     fun classify(heard: String?, inserted: String, final: String, undone: Boolean = false): DictationEdit? {
         val ins = DictationText.words(inserted)

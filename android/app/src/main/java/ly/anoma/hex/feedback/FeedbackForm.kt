@@ -46,7 +46,7 @@ import ly.anoma.hex.R
 import ly.anoma.hex.Rule
 import ly.anoma.hex.inter
 
-/** Send feedback, opened from Home: a kind, a subject, a message, the pictures (Hex's window to start with,
+/** Send feedback, opened from Home: a kind, a subject, a message, the pictures (Tdy's window to start with,
  * removable, up to five with the photo picker), an optional email (none: anonymous) and what is sent, in plain
  * words. Nothing goes out until Send. */
 @Composable

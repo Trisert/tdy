@@ -25,13 +25,13 @@ internal data class ModelChoiceState(val ratios: List<Double> = emptyList(), val
 internal class ChoiceSample(val englishRoutable: Boolean, val keptMs: Long, val decodeMs: Long, val model: ModelAtTick,
                             val retried: Boolean)
 
-/** What opening Hex does about the rule's choice. */
+/** What opening Tdy does about the rule's choice. */
 internal enum class OpenAction { Nothing, TurnOnAndDownload, Download }
 
-/** Labs › Pick the English model for this phone (off by default): Hex times English dictations on the standard model and,
- * when they are slow on this phone, turns on faster English dictation and downloads its model the next time Hex is opened,
+/** Labs › Pick the English model for this phone (off by default): Tdy times English dictations on the standard model and,
+ * when they are slow on this phone, turns on faster English dictation and downloads its model the next time Tdy is opened,
  * waiting for Wi-Fi. One way: once chosen it stays chosen, and only the person turns it off. The keyboard only records
- * ([after]); acting is [whenOpened]'s, from a Hex screen. */
+ * ([after]); acting is [whenOpened]'s, from a Tdy screen. */
 internal object ModelChoice {
     /** Seconds of decoding per second of speech, on the median of the last [SAMPLES]: at or above it, it is slow here. */
     const val THRESHOLD = 0.5
@@ -78,7 +78,7 @@ internal object ModelChoice {
             next.copy(decidedDay = today, decidedMedian = median) else next
     }
 
-    /** What opening Hex does ([ModelChoiceStore.opened], from MainActivity's onResume only): nothing with the lab off,
+    /** What opening Tdy does ([ModelChoiceStore.opened], from MainActivity's onResume only): nothing with the lab off,
      * before a choice, or after faster English dictation was turned off by hand; else turn faster English dictation on and
      * download its model, or carry on a download that isn't running ([downloading]) or done. */
     fun whenOpened(labOn: Boolean, state: ModelChoiceState, fastEnglish: Boolean, offByHand: Boolean,
@@ -145,7 +145,7 @@ internal class ModelChoiceStore(context: Context) {
         edit.apply()
     }
 
-    /** Hex was opened ([MainActivity]'s onResume, never the keyboard or an [OfflineScreen]): acts on a choice. The download
+    /** Tdy was opened ([MainActivity]'s onResume, never the keyboard or an [OfflineScreen]): acts on a choice. The download
      * is [ModelStore.english]'s, which waits for Wi-Fi on a network that charges for data. */
     fun opened() {
         val store = ModelStore.english

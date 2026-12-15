@@ -63,7 +63,7 @@ internal enum class Next(val label: Int) {
 
 class MainActivity : ComponentActivity() {
     companion object {
-        /** The keyboard's Settings tool opens Hex on this page, not Home: [PAGE_KEYBOARD] names it. */
+        /** The keyboard's Settings tool opens Tdy on this page, not Home: [PAGE_KEYBOARD] names it. */
         const val EXTRA_PAGE = "ly.anoma.hex.extra.page"
         const val PAGE_KEYBOARD = "keyboard"
         /** The keyboard's "Speed test done" line opens Labs › Diagnostics. */
@@ -78,8 +78,8 @@ class MainActivity : ComponentActivity() {
     private var phase by mutableStateOf(SpeechPhase.Idle)
     private var transcript by mutableStateOf("")
     private var notice by mutableStateOf<String?>(null)
-    /** Enable was tapped: back from Android's keyboard list with Hex on, the keyboard picker opens by itself. Kept in
-     * preferences, so it still does when Android ended Hex's process while its list was open. */
+    /** Enable was tapped: back from Android's keyboard list with Tdy on, the keyboard picker opens by itself. Kept in
+     * preferences, so it still does when Android ended Tdy's process while its list was open. */
     private var enabling: Boolean
         get() = prefs.getBoolean("enabling", false)
         set(value) { prefs.edit().putBoolean("enabling", value).apply() }
@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
             meter = {}, insert = { text, _, _, _ -> transcript = text })
         // Setup is page 1 and its try page 2 (page 0, the welcome before them, is now part of page 1); Home is 3.
         page = prefs.getInt("page", 1).coerceIn(1, 3)
-        // The keyboard's Settings tool opens Hex on its Keyboard page for the launch that carried the extra.
+        // The keyboard's Settings tool opens Tdy on its Keyboard page for the launch that carried the extra.
         // The task keeps its base intent, so a Recents relaunch still carries it: a restored or history
         // launch ignores it.
         val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
@@ -175,14 +175,14 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() {
         super.onResume(); refresh(); Updates.appOpened(this)
-        // Labs › Pick the English model for this phone acts here, on a Hex screen, never from the keyboard.
+        // Labs › Pick the English model for this phone acts here, on a Tdy screen, never from the keyboard.
         ModelChoiceStore(this).opened()
     }
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
         refresh()
-        // Android asks for two steps (turn Hex on, then pick it); this saves the second tap. Android only shows
+        // Android asks for two steps (turn Tdy on, then pick it); this saves the second tap. Android only shows
         // the picker to the window it already treats as focused, which it learns just after this call.
         if (enabling && page == 1) {
             enabling = false
@@ -232,7 +232,7 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                     if (page == 2) Practice(text, { text = it }, setup, choose, model)
                     else {
-                        // Moves on by itself once the last step is done here, as iPhone Hex's setup does
+                        // Moves on by itself once the last step is done here, as iPhone Tdy's setup does
                         // (not when Back returns to a page that was already done).
                         var wasReady by remember { mutableStateOf(setup.ready) }
                         LaunchedEffect(setup.ready) {
@@ -292,8 +292,8 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
     }
 }
 
-/** The try page: a field with Hex's keyboard up. A first dictation is confirmed, and when the smaller built-in model
- * wrote it (the download still running), that is said too, so its result isn't taken for Hex's own. */
+/** The try page: a field with Tdy's keyboard up. A first dictation is confirmed, and when the smaller built-in model
+ * wrote it (the download still running), that is said too, so its result isn't taken for Tdy's own. */
 @Composable
 private fun Practice(text: String, change: (String) -> Unit, setup: Setup, choose: () -> Unit, model: ModelStore.State) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -312,7 +312,7 @@ private fun Practice(text: String, change: (String) -> Unit, setup: Setup, choos
         if (windowFocused) { focus.requestFocus(); keyboard?.show() }
     }
     if (!setup.chosen) TextButton(onClick = choose) { Text(stringResource(R.string.setup_choose_hex)) }
-    // The keyboard and this page share Hex's process: a dictation the keyboard put in since the page opened.
+    // The keyboard and this page share Tdy's process: a dictation the keyboard put in since the page opened.
     val before = remember { lastDictation.value }
     val last by lastDictation.collectAsState()
     // Null until a dictation went in; then whether the smaller built-in model wrote it. The model is loaded for the
@@ -377,7 +377,7 @@ private fun SetupRow(title: String, note: String, ready: Boolean) {
     val spoken = language.spoken.label
     val others = language.others.map { it.label }
     return when {
-        // Listening, Automatic chooses among these as you speak, as Settings and the Hex menu list them.
+        // Listening, Automatic chooses among these as you speak, as Settings and the Tdy menu list them.
         language.listensAmong.isNotEmpty() -> language.listensAmong.joinToString(stringResource(R.string.language_list_separator)) { it.label }
         !language.automatic -> spoken
         language.unsupported != null -> stringResource(R.string.setup_language_unsupported, spoken, language.unsupported)

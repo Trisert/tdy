@@ -5,12 +5,12 @@ import java.util.Locale
 import ly.anoma.hex.words.WordsReader
 import ly.anoma.hex.words.WordsText
 
-/** One of Custom vocabulary's Word replacements: words heard, and what Hex writes instead. */
+/** One of Custom vocabulary's Word replacements: words heard, and what Tdy writes instead. */
 internal data class WordReplacement(val heard: String, val write: String)
 
 /** Custom vocabulary › Word replacements: a list the person edits, kept in the `speech` preferences and applied
  * to dictations before learned fixes, by [DictationFixes.apply]'s whole-word, case-following rules with up to
- * [maxWords] heard words. Entries follow the Hex words file's limits, so every one can be exported. */
+ * [maxWords] heard words. Entries follow the Tdy words file's limits, so every one can be exported. */
 internal object WordReplacements {
     const val maxCount = WordsReader.MAX_REPLACEMENTS
     const val maxWords = WordsReader.MAX_WORDS

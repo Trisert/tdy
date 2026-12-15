@@ -49,7 +49,7 @@ class FastTapsTest {
         repeat(100) { taps.undone("teh", "the", 1.0) }
         assertEquals(0.0, taps.gain, 0.0)
         assertEquals("a saved gain out of range is clamped", FastTaps.MAX_GAIN, FastTaps(3.0).gain, 0.0)
-        // Delete what Hex learned resets the saved gain: an open keyboard takes it at once, without saving it again.
+        // Delete what Tdy learned resets the saved gain: an open keyboard takes it at once, without saving it again.
         val before = saved.size
         taps.retune(FastTaps.START_GAIN)
         assertEquals(FastTaps.START_GAIN, taps.gain, 0.0)
