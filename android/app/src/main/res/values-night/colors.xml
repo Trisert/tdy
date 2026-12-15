@@ -1,17 +1,17 @@
 <resources>
     <bool name="light_bars">false</bool>
-    <!-- Harbor dawn: the night end of the palette. Dawn-tinted ink on the night harbor, blush accent with night ink on it. -->
+    <!-- Tdy minimal: Hex's neutral dark structure with Harbor dawn night ink, light inverted actions and a subtle rose accent_text. -->
     <color name="page">#0F1A30</color>
-    <color name="sheet">#1A2A45</color>
-    <color name="ink">#F6E9E4</color>
-    <color name="quiet">#BEC2D0</color>
-    <color name="rule">#2C3E5B</color>
+    <color name="sheet">#1B2537</color>
+    <color name="ink">#F5F6F7</color>
+    <color name="quiet">#AEB3BC</color>
+    <color name="rule">#2A3447</color>
     <color name="keyboard">#0F1A30</color>
     <color name="key">#263953</color>
-    <color name="modifier">#354A68</color>
-    <color name="emoji_pressed">#33F6E9E4</color>
+    <color name="modifier">#33425A</color>
+    <color name="emoji_pressed">#40F5F6F7</color>
     <color name="pressed">#4A5E7C</color>
-    <color name="accent">#D9AB9E</color>
+    <color name="accent">#F5F6F7</color>
     <color name="accent_text">#D9AB9E</color>
     <color name="on_accent">#0F1A30</color>
     <color name="launcher_background">#0F1A30</color>
