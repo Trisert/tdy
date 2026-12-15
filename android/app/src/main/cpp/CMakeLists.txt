@@ -78,3 +78,12 @@ target_link_libraries(hexenglish PRIVATE -Wl,--start-group ${BINARY_DIR}/src/lib
 target_link_options(hexenglish PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
 add_custom_command(TARGET hexenglish POST_BUILD VERBATIM
     COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DLIB=$<TARGET_FILE:hexenglish> -P ${CMAKE_CURRENT_LIST_DIR}/check-imports.cmake)
+
+# Tdy's Cohere Transcribe 2.0 Nano engine: crisp_bridge.c dlopens the prebuilt CrispASR, ggml and OpenMP libraries
+# (assets/engine/fast/*.so, copied to app-private storage at runtime) instead of linking them. It is the only native
+# library in the app allowed to import dlopen; check-imports.cmake keeps every other check for it.
+add_library(crispbridge SHARED crisp_bridge.c)
+target_link_libraries(crispbridge PRIVATE android log dl)
+target_link_options(crispbridge PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+add_custom_command(TARGET crispbridge POST_BUILD VERBATIM
+    COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DLIB=$<TARGET_FILE:crispbridge> -DALLOW_DLOPEN=ON -P ${CMAKE_CURRENT_LIST_DIR}/check-imports.cmake)

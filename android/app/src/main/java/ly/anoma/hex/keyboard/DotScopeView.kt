@@ -12,7 +12,8 @@ import kotlin.math.sqrt
 internal class DotScopeView(context: Context) : View(context) {
     private val levels = FloatArray(66)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val ink = context.getColor(R.color.ink)
+    /** Harbor dawn's accent: the recording waveform carries the accent in both themes. */
+    private val accent = context.getColor(R.color.accent_text)
     private var tick = 0
     fun clear() { tick = 0; levels.fill(0f); invalidate() }
     fun push(rms: Float) {
@@ -24,7 +25,7 @@ internal class DotScopeView(context: Context) : View(context) {
         val step = resources.displayMetrics.density * 5f
         val columns = (width / step).toInt().coerceAtLeast(1)
         val radius = resources.displayMetrics.density * .95f
-        paint.color = ink
+        paint.color = accent
         for (x in 0 until columns) {
             val level = levels[(x * levels.size / columns).coerceAtMost(levels.lastIndex)]
             val wave = level * kotlin.math.sin((x + tick) * .55f) * 2.65f

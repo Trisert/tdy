@@ -105,13 +105,16 @@ class FastEnglishRoutingTest {
             candidates = candidates)
 
     /** Records what each model was given, and answers as told. */
-    private class Models(val english: EnglishResult, val standard: String? = "standard text") {
+    private class Models(val english: EnglishResult, val standard: String? = "standard text",
+                         val cohere: CohereResult = CohereResult.Unavailable(Unready.NoFile)) {
         val englishGot = mutableListOf<Pair<ShortArray, Int>>()
         val standardGot = mutableListOf<Pair<ShortArray, Int>>()
+        val cohereGot = mutableListOf<Pair<ShortArray, Int>>()
         fun run(engine: Engine, pcm: ShortArray, count: Int = pcm.size, abandoned: Boolean = false) =
             transcribe(engine, pcm, count, { abandoned },
                 { audio, n -> englishGot += audio to n; english },
-                { audio, n -> standardGot += audio to n; standard })
+                { audio, n -> standardGot += audio to n; standard },
+                { audio, n -> cohereGot += audio to n; cohere })
     }
 
     @Test fun englishWithTheSwitchOnUsesTheFasterModel() {
@@ -124,11 +127,30 @@ class FastEnglishRoutingTest {
         assertTrue(models.englishGot.isEmpty())
     }
     @Test fun everyOtherLanguageStaysWithTodaysModel() {
-        for (language in DictationLanguage.entries - DictationLanguage.English)
+        for (language in DictationLanguage.entries - DictationLanguage.English - DictationLanguage.Italian)
             assertEquals(language.name, Engine.Standard, engineFor(options(spoken = language)))
+        // Italian prefers Tdy's Cohere Transcribe 2.0 Nano (CrispASR); it falls back to today's model when unready.
+        assertEquals(Engine.Cohere, engineFor(options(spoken = DictationLanguage.Italian, fastEnglish = false)))
         // Automatic on a German layout resolves to German before the dictation's options are made.
         val automatic = DictationLanguage.automatic(Spoken.German, listOf("en"))
         assertEquals(Engine.Standard, engineFor(options(spoken = automatic)))
+        // Automatic choosing among several languages still needs today's model to hear which one was spoken.
+        assertEquals(Engine.Standard, engineFor(options(spoken = DictationLanguage.Italian,
+            candidates = listOf(DictationLanguage.Italian, DictationLanguage.English))))
+    }
+    @Test fun italianRunsOnCohereAndFallsBackTodaysModel() {
+        val text = Models(EnglishResult.Text("never"), cohere = CohereResult.Text("Ciao a tutti"))
+        assertEquals(Decoded("Ciao a tutti", RanOn.Cohere), text.run(Engine.Cohere, ShortArray(16_000)))
+        assertTrue(text.standardGot.isEmpty())
+        assertEquals(1, text.cohereGot.size)
+        val missing = Models(EnglishResult.Text("never"))
+        assertEquals(Decoded("standard text", RanOn.CohereUnavailable), missing.run(Engine.Cohere, ShortArray(16_000)))
+        assertEquals(1, missing.standardGot.size)
+        val failed = Models(EnglishResult.Text("never"), cohere = CohereResult.Failed)
+        assertEquals(Decoded("standard text", RanOn.CohereFailed), failed.run(Engine.Cohere, ShortArray(16_000)))
+        assertEquals(1, failed.standardGot.size)
+        val discarded = Models(EnglishResult.Text("never"), cohere = CohereResult.Text("Ciao"))
+        assertEquals(Decoded(null, RanOn.Cohere), discarded.run(Engine.Cohere, ShortArray(16_000), abandoned = true))
     }
     @Test fun pasteInEnglishStaysWithTodaysModel() {
         // Translation is Spanish spoken, English written: today's model translates, the faster one can't.

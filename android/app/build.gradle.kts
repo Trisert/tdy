@@ -102,7 +102,7 @@ android {
     ndkVersion = "27.2.12479018"
 
     defaultConfig {
-        applicationId = "ly.anoma.hex"
+        applicationId = "dev.tdy"
         minSdk = 31
         targetSdk = 36
         versionCode = 6
@@ -113,7 +113,7 @@ android {
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild.cmake {
             arguments += listOf("-DANDROID_STL=c++_static", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON")
-            targets += listOf("hexspeech", "hexenglish")
+            targets += listOf("hexspeech", "hexenglish", "crispbridge")
         }
     }
     externalNativeBuild.cmake {
@@ -227,8 +227,12 @@ tasks.matching { it.name.matches(Regex("merge(Debug|Release|Preview)NativeLibs")
         val libraries = outputs.files.asFileTree.matching { include("**/*.so") }.files
         check(libraries.isNotEmpty()) { "No native libraries to check" }
         for (library in libraries) {
-            val process = ProcessBuilder(cmake.path, "-DNM=${tool.path}", "-DLIB=${library.path}", "-P", script.path)
-                .redirectErrorStream(true).start()
+            val args = mutableListOf(cmake.path, "-DNM=${tool.path}", "-DLIB=${library.path}")
+            // The Tdy Cohere bridge dlopens the prebuilt CrispASR engine from app-private storage; check-imports.cmake
+            // allows dlopen for this one library only, keeping every other check.
+            if (library.name == "libcrispbridge.so") args += "-DALLOW_DLOPEN=ON"
+            args += listOf("-P", script.path)
+            val process = ProcessBuilder(args).redirectErrorStream(true).start()
             val output = process.inputStream.bufferedReader().readText()
             check(process.waitFor() == 0) { output.trim() }
         }

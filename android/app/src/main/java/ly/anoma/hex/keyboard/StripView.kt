@@ -264,7 +264,7 @@ internal class StripView(context: Context, private val ime: HexKeyboard, private
             isFocusable = true
             hexFace.isDuplicateParentStateEnabled = true
             addView(hexFace, LayoutParams(pill, pill, Gravity.CENTER))
-            mark.setImageResource(R.drawable.hex_mark); mark.imageTintList = ColorStateList.valueOf(ink)
+            mark.setImageResource(R.drawable.tdy_mark_mono); mark.imageTintList = ColorStateList.valueOf(ink)
             addView(mark, LayoutParams(px(KeyboardMetrics.MARK), px(KeyboardMetrics.MARK), Gravity.CENTER))
             check.setImageResource(R.drawable.ic_check); check.imageTintList = ColorStateList.valueOf(ink)
             addView(check, LayoutParams(dp(19), dp(19), Gravity.CENTER))

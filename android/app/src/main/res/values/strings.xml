@@ -3,7 +3,7 @@
          and Russian (values-ru). German, Spanish, French, Italian and Norwegian have only the emoji picker's titles, so
          lint is told not to expect the rest there (MissingTranslation); every string here has a Chinese, a Turkish and
          a Russian one. -->
-    <string name="app_name" translatable="false">Hex</string>
+    <string name="app_name" translatable="false">Tdy</string>
     <string name="full_keyboard">Full keyboard</string>
     <string name="voice_only">Voice only</string>
     <string name="back">Back</string>
@@ -14,7 +14,7 @@
     <string name="setup_microphone">Microphone</string>
     <string name="setup_microphone_note">Only while you hold the Hex key</string>
     <string name="setup_microphone_blocked">In Settings: Permissions › Microphone</string>
-    <string name="setup_keyboard">Hex keyboard</string>
+    <string name="setup_keyboard">Tdy keyboard</string>
     <string name="setup_keyboard_chosen">Current keyboard</string>
     <string name="setup_keyboard_enabled">Choose Hex in the list</string>
     <string name="setup_keyboard_off">Turn it on in Android’s list, then come back</string>
@@ -43,7 +43,7 @@
     <string name="setup_try_built_in">This try used the smaller built-in model.</string>
     <string name="setup_try_built_in_loading">This try used the smaller built-in model. The full one is %1$d%% downloaded.</string>
     <string name="setup_try_built_in_ready">This try used the smaller built-in model. The full one is ready, so try once more.</string>
-    <string name="setup_choose_hex">Choose Hex keyboard</string>
+    <string name="setup_choose_hex">Choose Tdy keyboard</string>
     <string name="setup_skip">Skip for now</string>
     <string name="setup_done">Done</string>
 
@@ -60,6 +60,9 @@
     <string name="model_use_mobile_data">Use mobile data</string>
     <string name="model_download">Download</string>
     <string name="model_try_again">Try again</string>
+    <!-- Tdy: Cohere Transcribe 2.0 Nano via CrispASR, the preferred Italian dictation model in Settings › Dictation. -->
+    <string name="cohere_model_title">Cohere Transcribe 2.0 Nano (Italian)</string>
+    <string name="cohere_model_size">%1$d MB, downloaded once for Italian dictation</string>
 
     <!-- Home -->
     <string name="home_ready">Ready</string>
@@ -340,6 +343,7 @@
     <string name="key_color_forest">Forest</string>
     <string name="key_color_ember">Ember</string>
     <string name="key_color_burgundy">Burgundy</string>
+    <string name="key_color_harbor">Harbor dawn</string>
     <string name="test_keyboard_on_home">Test keyboard on Home</string>
     <string name="test_keyboard_on_home_detail">Puts the Test keyboard field on Home instead of the Keyboard page</string>
     <!-- Hex words files and Custom vocabulary's Word replacements (docs/specs/hex-words.md). -->

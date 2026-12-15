@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
         refresh()
         ModelStore.small.refresh(this)
         ModelStore.english.refresh(this)
+        ModelStore.cohere.refresh(this)
         setContent {
             HexTheme {
                 BackHandler(page == 2) { go(1) }
@@ -198,10 +199,15 @@ class MainActivity : ComponentActivity() {
 internal fun HexTheme(content: @Composable () -> Unit) {
     val ink = colorResource(R.color.ink)
     val page = colorResource(R.color.page)
+    val accent = colorResource(R.color.accent)
+    val onAccent = colorResource(R.color.on_accent)
+    val accentText = colorResource(R.color.accent_text)
     val scheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-    MaterialTheme(typography = hexTypography, colorScheme = scheme.copy(primary = ink, onPrimary = page, surface = page,
-        background = page, onSurface = ink, onBackground = ink, onSurfaceVariant = colorResource(R.color.quiet),
-        surfaceVariant = colorResource(R.color.sheet), outline = colorResource(R.color.rule)), content = content)
+    MaterialTheme(typography = hexTypography, colorScheme = scheme.copy(primary = accent, onPrimary = onAccent,
+        primaryContainer = accent, onPrimaryContainer = onAccent, secondary = accentText, onSecondary = onAccent,
+        surface = page, background = page, onSurface = ink, onBackground = ink,
+        onSurfaceVariant = colorResource(R.color.quiet), surfaceVariant = colorResource(R.color.sheet),
+        outline = colorResource(R.color.rule)), content = content)
 }
 
 @Composable
@@ -218,7 +224,7 @@ private fun SetupScreen(page: Int, setup: Setup, go: (Int) -> Unit, ask: () -> U
                     if (page == 2) IconButton(onClick = { go(1) }) {
                         Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back), Modifier.size(22.dp))
                     } else {
-                        Icon(painterResource(R.drawable.hex_mark), null, Modifier.size(24.dp))
+                        Icon(painterResource(R.drawable.tdy_mark), null, Modifier.size(24.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     }

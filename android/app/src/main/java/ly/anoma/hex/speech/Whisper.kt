@@ -67,6 +67,8 @@ internal object SpeechModel {
     private var loaded: String? = null
     /** Faster English dictation's session, while it is the model loaded. */
     private var english = 0L
+    /** Tdy's Cohere Transcribe 2.0 Nano session (CrispASR), while it is the model loaded. */
+    private var cohere = 0L
     /** Whether libhexenglish.so has been loaded in this process: until then nothing touches [Parakeet]. */
     @Volatile private var englishUsed = false
     /** Android's available memory below which an English dictation keeps today's model, when that is the one loaded,
@@ -113,7 +115,8 @@ internal object SpeechModel {
 
     @Synchronized fun prepare(app: Context, engine: Engine): Boolean {
         val before = opened
-        if (engine == Engine.Standard || openEnglish(app) != null) { load(app); ensurePool() }
+        if (engine == Engine.Cohere) openCohere(app)
+        else if (engine == Engine.Standard || openEnglish(app) != null) { load(app); ensurePool() }
         keep()
         return opened != before
     }
@@ -143,13 +146,14 @@ internal object SpeechModel {
         val decoded = transcribe(engineFor(options), pcm, count, { abandoned == job },
             english = { audio, n -> openEnglish(app) ?: decodeEnglish(app, audio, n, options.recognitionHints, job) },
             standard = { audio, n -> decodeStandard(app, audio, n, options.languages.joinToString(",") { it.code }, options.translate,
-                whisperPrompt(options.recognitionHints), job) })
+                whisperPrompt(options.recognitionHints), job) },
+            cohere = { audio, n -> decodeCohere(app, audio, n, options) })
         val ended = System.nanoTime()
         val started = if (decodeAt != 0L) decodeAt else ended
         val processor = cpuMs().let { if (it < 0 || decodeCpu < 0) -1L else it - decodeCpu }
         val choice = languageChoice(options.candidates)
         spent = Spent(job, started, ended, processor, if (whisperRan) runCatching { Whisper.timings() }.getOrNull() else null,
-            opened != before, decoded.ran, threads, choice)
+            opened != before, decoded.ran, if (decoded.ran == RanOn.Cohere) cohereThreads() else threads, choice)
         keep()
         return decoded.copy(choice = choice)
     }
@@ -185,6 +189,57 @@ internal object SpeechModel {
             }?.trim()
             ?.let(EnglishResult::Text) ?: EnglishResult.Failed
     }
+
+    /** Cohere Transcribe 2.0 Nano through CrispASR: Italian audio in, text out. The bridge applies the same language the
+     * options carry (Italian is the only route that picks this engine) and has no prompt; vocabulary still runs in
+     * post-production. A missing model, an unsupported CPU or a failed decode falls back to today's model. */
+    private fun decodeCohere(app: Context, pcm: ShortArray, count: Int, options: SpeechOptions): CohereResult {
+        openCohere(app)?.let { return it }
+        decodeStarts()
+        val audio = if (count == pcm.size) pcm else pcm.copyOf(count.coerceAtLeast(0))
+        val text = try {
+            CrispEngine.transcribeShort(cohere, audio, options.spoken.code)
+        } catch (e: Throwable) {
+            Log.w("HexSpeech", "cohere decode failed: ${e.javaClass.simpleName}")
+            null
+        }
+        return if (text == null) CohereResult.Failed else CohereResult.Text(text)
+    }
+
+    /** Opens Cohere Transcribe 2.0 Nano's session, freeing today's model; null when it is ready, else why it can't run. */
+    private fun openCohere(app: Context): CohereResult.Unavailable? {
+        if (cohere != 0L) return null
+        val file = ModelStore.cohere.verified(app) ?: return CohereResult.Unavailable(Unready.NoFile)
+        if (shortOfMemory(app)) return CohereResult.Unavailable(Unready.LowMemory)
+        if (!CrispEngine.supported()) return CohereResult.Unavailable(Unready.LoadFailed)
+        unload(); freeEnglish()
+        val dir = try {
+            CrispEngine.installEngine(app).absolutePath
+        } catch (e: Exception) {
+            Log.w("HexSpeech", "cohere engine install failed: ${e.javaClass.simpleName}")
+            return CohereResult.Unavailable(Unready.LoadFailed)
+        }
+        CrispEngine.load(dir)?.let {
+            Log.w("HexSpeech", "cohere engine load failed: $it")
+            return CohereResult.Unavailable(Unready.LoadFailed)
+        }
+        val session = try {
+            CrispEngine.open(file.absolutePath, cohereThreads())
+        } catch (_: UnsatisfiedLinkError) {
+            0L
+        } catch (e: Exception) {
+            Log.w("HexSpeech", "cohere open failed: ${e.javaClass.simpleName}")
+            0L
+        }
+        if (session == 0L) return CohereResult.Unavailable(Unready.LoadFailed)
+        opened++
+        cohere = session
+        return null
+    }
+
+    private fun cohereThreads() = minOf(6, Runtime.getRuntime().availableProcessors())
+
+    private fun freeCohere() { if (cohere != 0L) CrispEngine.close(cohere); cohere = 0L }
 
     /** English's typing model, shared with the keyboard when both run in the same process, for [SentenceEnds]. */
     private fun lowercaseEnglish(app: Context, word: String): Boolean {
@@ -258,13 +313,13 @@ internal object SpeechModel {
     /** Frees the model off the caller's thread (it may wait for a dictation in progress). */
     fun releaseSoon() { timer.execute(::release) }
 
-    @Synchronized private fun release() { pending?.cancel(false); pending = null; unload(); freeEnglish() }
+    @Synchronized private fun release() { pending?.cancel(false); pending = null; unload(); freeEnglish(); freeCohere() }
 
     /** Returns whether the downloaded model is the one loaded. */
     private fun load(app: Context): Boolean {
         val installed = ModelStore.small.installed(app)?.absolutePath
         if (handle != 0L && loaded == (installed ?: "")) return installed != null
-        unload(); freeEnglish()
+        unload(); freeEnglish(); freeCohere()
         val path = ModelStore.small.verified(app)?.absolutePath
         if (path != null) {
             if (open(app, path)) return true

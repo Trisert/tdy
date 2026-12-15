@@ -1,15 +1,20 @@
 package ly.anoma.hex.speech
 
-/** The model a dictation runs on: today's ([Standard]) or Labs › Faster English dictation's ([English]). */
-internal enum class Engine { Standard, English }
+/** The model a dictation runs on: today's Whisper ([Standard]), Labs › Faster English dictation's Parakeet ([English]),
+ * or Tdy's Cohere Transcribe 2.0 Nano via CrispASR ([Cohere]). */
+internal enum class Engine { Standard, English, Cohere }
 
-/** Faster English dictation takes English, and only English, decided from the options captured when the dictation
- * started, so changing the language before it finishes doesn't move it. Paste in English (translating Spanish) stays
- * with today's model: the faster one only writes the English it hears. So does Automatic choosing among several
- * languages (Labs › Automatic listens for the language): which one was spoken is known only once today's model heard it. */
-internal fun engineFor(options: SpeechOptions): Engine =
-    if (options.fastEnglish && options.spoken == DictationLanguage.English && !options.translate && options.candidates.size <= 1)
-        Engine.English else Engine.Standard
+/** Cohere Transcribe 2.0 Nano is the preferred model for Italian dictation when its download is ready; it falls back
+ * to today's Whisper model when the download is missing or CrispASR cannot run. Faster English dictation takes English,
+ * and only English, decided from the options captured when the dictation started, so changing the language before it
+ * finishes doesn't move it. Paste in English (translating Spanish) stays with today's model: the faster one only writes
+ * the English it hears. So does Automatic choosing among several languages (Labs › Automatic listens for the language):
+ * which one was spoken is known only once today's model heard it. */
+internal fun engineFor(options: SpeechOptions): Engine = when {
+    options.spoken == DictationLanguage.Italian && options.candidates.size <= 1 && !options.translate -> Engine.Cohere
+    options.fastEnglish && options.spoken == DictationLanguage.English && !options.translate && options.candidates.size <= 1 -> Engine.English
+    else -> Engine.Standard
+}
 
 /** Why the faster model couldn't run: no verified file (missing, or failing its SHA-256), Android short of memory for
  * it (before loading it, or its load ran out), or a load that failed otherwise. */
@@ -23,9 +28,17 @@ internal sealed interface EnglishResult {
     data object Failed : EnglishResult
 }
 
-/** The model that wrote a dictation, for Labs › Diagnostics' last dictation: today's, the faster one, or today's after the
- * faster one couldn't run ([Unready] says why) or failed. */
-internal enum class RanOn { Standard, Faster, NoFile, LowMemory, LoadFailed, FasterFailed }
+/** What Cohere Transcribe 2.0 Nano (CrispASR) did with a dictation. */
+internal sealed interface CohereResult {
+    data class Text(val text: String) : CohereResult
+    data class Unavailable(val why: Unready) : CohereResult
+    /** It ran and failed, or the person discarded the dictation while it ran. */
+    data object Failed : CohereResult
+}
+
+/** The model that wrote a dictation, for Labs › Diagnostics' last dictation: today's, the faster one, Cohere, or today's
+ * after one of them couldn't run ([Unready] says why) or failed. */
+internal enum class RanOn { Standard, Faster, NoFile, LowMemory, LoadFailed, FasterFailed, Cohere, CohereUnavailable, CohereFailed }
 
 /** What Labs › Automatic listens for the language chose for a dictation among [candidates] (the keyboard's language first):
  * the one it was written in ([chosen], an index), each candidate's probability among them and the choice's microseconds.
@@ -42,19 +55,27 @@ internal data class Decoded(val text: String?, val ran: RanOn = RanOn.Standard, 
     val lowMemory get() = ran == RanOn.LowMemory
 }
 
-/** Runs the faster model on [pcm] when [engine] says so. When it can't, or it fails, the same audio goes to today's
+/** Runs the selected model on [pcm] when [engine] says so. When it can't, or it fails, the same audio goes to today's
  * model, so nothing said is lost; only a dictation the person discarded ([abandoned]) is not tried again. */
 internal fun transcribe(engine: Engine, pcm: ShortArray, count: Int, abandoned: () -> Boolean,
-                        english: (ShortArray, Int) -> EnglishResult, standard: (ShortArray, Int) -> String?): Decoded {
-    if (engine == Engine.Standard) return Decoded(standard(pcm, count))
-    return when (val result = english(pcm, count)) {
-        is EnglishResult.Text -> Decoded(result.text, RanOn.Faster)
-        is EnglishResult.Unavailable -> Decoded(standard(pcm, count), when (result.why) {
-            Unready.NoFile -> RanOn.NoFile
-            Unready.LowMemory -> RanOn.LowMemory
-            Unready.LoadFailed -> RanOn.LoadFailed
-        })
-        EnglishResult.Failed -> if (abandoned()) Decoded(null, RanOn.Faster) else Decoded(standard(pcm, count), RanOn.FasterFailed)
+                        english: (ShortArray, Int) -> EnglishResult, standard: (ShortArray, Int) -> String?,
+                        cohere: (ShortArray, Int) -> CohereResult = { _, _ -> CohereResult.Unavailable(Unready.NoFile) }): Decoded {
+    return when (engine) {
+        Engine.Standard -> Decoded(standard(pcm, count))
+        Engine.English -> when (val result = english(pcm, count)) {
+            is EnglishResult.Text -> Decoded(result.text, RanOn.Faster)
+            is EnglishResult.Unavailable -> Decoded(standard(pcm, count), when (result.why) {
+                Unready.NoFile -> RanOn.NoFile
+                Unready.LowMemory -> RanOn.LowMemory
+                Unready.LoadFailed -> RanOn.LoadFailed
+            })
+            EnglishResult.Failed -> if (abandoned()) Decoded(null, RanOn.Faster) else Decoded(standard(pcm, count), RanOn.FasterFailed)
+        }
+        Engine.Cohere -> when (val result = cohere(pcm, count)) {
+            is CohereResult.Text -> if (abandoned()) Decoded(null, RanOn.Cohere) else Decoded(result.text, RanOn.Cohere)
+            is CohereResult.Unavailable -> Decoded(standard(pcm, count), RanOn.CohereUnavailable)
+            CohereResult.Failed -> if (abandoned()) Decoded(null, RanOn.Cohere) else Decoded(standard(pcm, count), RanOn.CohereFailed)
+        }
     }
 }
 

@@ -1,0 +1,16 @@
+Cohere Transcribe 2.0 Nano
+==========================
+
+Model weights by Cohere (CohereLabs), licensed under the Apache License 2.0.
+Upstream: https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+
+The Q8_0 GGUF conversion distributed by cstr is licensed under the Apache
+License 2.0 as well:
+https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF
+Revision: e6ea048e799a67d0d41085ccb48d72f34a6aaecb
+File: cohere-transcribe-2-nano-q8_0.gguf (504,498,240 bytes)
+SHA-256: 190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037
+
+Tdy downloads this model on demand; it is not shipped in the APK.
+"Cohere" is the name of Cohere's model; this project is not made or endorsed
+by Cohere. Full licence text: apache-2.0.txt.

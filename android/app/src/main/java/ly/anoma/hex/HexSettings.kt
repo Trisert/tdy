@@ -196,6 +196,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
     val storedFixes = remember(revision) { fixStore.hasRecords() }
     var forgetting by remember { mutableStateOf(false) }
     val english = ModelStore.english.state.collectAsState().value
+    val cohere = ModelStore.cohere.state.collectAsState().value
     var signatureDraft by remember { mutableStateOf(speech.signatureText) }
     val emojiSuggestions = remember(revision) { typing.emojiSuggestions }
     val emojiSearch = remember(revision) { typing.emojiSearch }
@@ -301,7 +302,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column {
                     Row(Modifier.heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (page == Page.Home) Image(painterResource(R.drawable.hex_mark), null, Modifier.size(27.dp),
+                        if (page == Page.Home) Image(painterResource(R.drawable.tdy_mark), null, Modifier.size(27.dp),
                             colorFilter = ColorFilter.tint(colorResource(R.color.ink)))
                         else Box(Modifier.size(44.dp).clickable(role = Role.Button) { open(page.parent) },
                             contentAlignment = Alignment.CenterStart) {
@@ -335,7 +336,7 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                 }
                 when (page) {
                     Page.Home -> {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colorResource(R.color.ink))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colorResource(R.color.accent))
                             .height(52.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f).fillMaxHeight().clickable(phase != SpeechPhase.Transcribing, role = Role.Button) { dictate() },
                                 contentAlignment = Alignment.Center) {
@@ -438,6 +439,20 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
                                 ModelStore.State.Available -> null
                             } else if (english == ModelStore.State.Ready) stringResource(R.string.fast_english_in_use) else null
                             if (line != null) { Rule(); Entry(line, action = { open(Page.Labs) }, titleLines = 3) }
+                            // Tdy: Cohere Transcribe 2.0 Nano (CrispASR) is the preferred model for Italian dictation.
+                            val cohereSize = ModelStore.cohere.megabytes
+                            val cohereAction = modelAction(cohere)
+                            Rule()
+                            Entry(stringResource(R.string.cohere_model_title),
+                                if (cohere == ModelStore.State.Available) stringResource(R.string.cohere_model_size, cohereSize)
+                                else modelStatus(cohere),
+                                cohereAction?.let { stringResource(it) } ?: "",
+                                cohereAction?.let {
+                                    {
+                                        if (cohere == ModelStore.State.WaitingForWifi) ModelStore.cohere.useMobileData(context)
+                                        else ModelStore.cohere.download(context)
+                                    }
+                                })
                         }
                     }
                     Page.Keyboard -> {
@@ -904,9 +919,15 @@ internal fun HexSettings(setup: Setup, speech: SpeechPreferences, typing: Typing
 }
 
 @Composable internal fun Label(text: String, size: Int = 16, weight: FontWeight = FontWeight.Normal,
-                              muted: Boolean = false, inverted: Boolean = false, lines: Int = 1, mod: Modifier = Modifier) {
+                              muted: Boolean = false, inverted: Boolean = false, lines: Int = 1, mod: Modifier = Modifier,
+                              accent: Boolean = false) {
     BasicText(text, mod, style = TextStyle(fontFamily = inter, fontWeight = weight, fontSize = size.sp,
-        lineHeight = (size + 5).sp, color = colorResource(if (inverted) R.color.page else if (muted) R.color.quiet else R.color.ink)),
+        lineHeight = (size + 5).sp, color = colorResource(when {
+            inverted -> R.color.on_accent
+            accent -> R.color.accent_text
+            muted -> R.color.quiet
+            else -> R.color.ink
+        })),
         maxLines = lines, overflow = TextOverflow.Ellipsis)
 }
 /** Plain text as paragraphs: hard-wrapped lines joined so they wrap to the screen, and a short first line
@@ -951,7 +972,8 @@ private fun reflow(lines: List<String>) = buildString {
     Row(Modifier.fillMaxWidth().then(click).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         RowTitle(title, note, noteLines, titleLines)
-        if (action != null && value.isNotEmpty()) Label(value, muted = true, size = if (value == "›") 22 else 15)
+        if (action != null && value.isNotEmpty()) Label(value, muted = value != "✓", accent = value == "✓",
+            size = if (value == "›") 22 else 15)
     }
 }
 @Composable internal fun Toggle(title: String, note: String?, on: Boolean, enabled: Boolean = true, noteLines: Int = 2,
@@ -960,9 +982,9 @@ private fun reflow(lines: List<String>) = buildString {
         .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         RowTitle(title, note, noteLines)
-        Box(Modifier.size(38.dp, 23.dp).background(colorResource(if (on) R.color.ink else R.color.modifier), RoundedCornerShape(50))
+        Box(Modifier.size(38.dp, 23.dp).background(colorResource(if (on) R.color.accent else R.color.modifier), RoundedCornerShape(50))
             .padding(3.dp), contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart) {
-            Spacer(Modifier.size(17.dp).background(colorResource(if (on) R.color.page else R.color.key), RoundedCornerShape(50)))
+            Spacer(Modifier.size(17.dp).background(colorResource(if (on) R.color.on_accent else R.color.key), RoundedCornerShape(50)))
         }
     }
 }

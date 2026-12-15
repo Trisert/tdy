@@ -505,3 +505,41 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+## Cohere Transcribe 2.0 Nano (Tdy)
+
+Tdy (this fork) adds offline Italian dictation on Cohere Transcribe 2.0 Nano.
+Model weights by Cohere (CohereLabs), Apache License 2.0:
+https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano
+GGUF Q8_0 conversion by cstr, Apache License 2.0:
+https://huggingface.co/cstr/cohere-transcribe-2.0-nano-GGUF at revision
+`e6ea048e799a67d0d41085ccb48d72f34a6aaecb`
+(`cohere-transcribe-2-nano-q8_0.gguf`, 504,498,240 bytes, SHA-256
+`190d17c4cc5eb57cea55d4b8dae41ec1c033c6f7e8a7bd1efcd526d0cc4e9037`).
+Tdy downloads the model on demand and does not ship the weights. "Cohere" is
+the name of Cohere's model; this project is not made or endorsed by Cohere.
+License: https://www.apache.org/licenses/LICENSE-2.0
+
+## CrispASR, ggml, KleidiAI and LLVM OpenMP (Tdy)
+
+The prebuilt arm64-v8a libraries in `android/app/src/main/assets/engine/fast/`
+come from `cohere-nano-engine-arm64-fast.zip` release v1.0
+(https://github.com/icemunk/cohere-nano-android/releases/tag/v1.0, SHA-256
+`d64e82c6e18a36b91f3a89c8fd98f3d74c2238e4ca712c5c158a0ef875defbbf`):
+
+- `libcrispasr.so`: CrispASR by CrispStrobe and contributors, MIT.
+  https://github.com/CrispStrobe/CrispASR
+- `libggml.so`, `libggml-base.so`, `libggml-cpu.so`: ggml by Georgi Gerganov
+  and contributors, MIT. https://github.com/ggml-org/ggml
+- KleidiAI (used inside `libggml-cpu.so`): Arm, Apache License 2.0.
+  https://gitlab.arm.com/kleidi/kleidiai
+- `libomp.so`: LLVM OpenMP runtime from the Android NDK, Apache License 2.0
+  with LLVM exceptions. https://github.com/llvm/llvm-project
+
+`android/app/src/main/cpp/crisp_bridge.c` is adapted from
+icemunk/cohere-nano-android's `bridge/crisp_bridge.c` (MIT, commit
+`7efd56b810fdaeebe19456287458b2cf4ab24da2`). `libcrispbridge.so` is the only
+native library allowed to import `dlopen` (`check-imports.cmake` passes
+`ALLOW_DLOPEN=ON` for it alone), because it loads the prebuilt engine from
+app-private storage at runtime.
