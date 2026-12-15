@@ -14,7 +14,7 @@ the shared keyboard, languages, Whisper/Parakeet engines, privacy and tests.
 - **Minimal palette** close to Hex: neutral light/dark surfaces (`page`, `sheet`, `key`,
   `modifier`, `rule`) with Harbor dawn night ink `#0F1A30`, light inverted actions in dark
   mode, and a restrained rose `accent_text` (`#8C5D60` light / `#D9AB9E` dark).
-- **T + voice-wave adaptive icon**: white rounded T with a three-bar waveform stem on a
+- **T + swoosh adaptive icon**: white rounded T with a three-bar waveform stem on a
   flat `#0F1A30` background (`tdy_launcher_foreground.xml`, `tdy_launcher_mono.xml`,
   `ic_launcher_background.xml`); `tdy_mark.xml`/`tdy_mark_mono.xml` use the same mark in
   the header, quick tile, strip and voice bar. No Penrose triangle (that shape reads as
