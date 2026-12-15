@@ -4,7 +4,7 @@
 [Hex](https://github.com/anomalyco/hex) by Anomaly (MIT License, Copyright (c) 2026
 Christopher Langton): Tdy keeps Hex's Android keyboard, languages, UI and on-device
 Whisper/Parakeet engines, renames the app to Tdy, applies a minimal Hex-style neutral theme with Harbor dawn
-night ink and a minimal white **T + swoosh** icon on flat `#0F1A30`, and adds Italian
+night ink and a minimal white slanted-T + crescent-swoosh icon on flat `#0F1A30` (designed with Jev decisions), and adds Italian
 dictation on **Cohere Transcribe 2.0 Nano**
 (run locally through CrispASR/ggml, no network at dictation time).
 
@@ -22,8 +22,9 @@ full upstream Android specification in `android/README.hex.md`.
   `android/app/src/main/cpp/crisp_bridge.c` (`libcrispbridge.so`).
 - **Minimal palette**: Hex-like neutral light/dark surfaces, Harbor dawn night ink
   `#0F1A30`, restrained rose accent text (`#8C5D60` / `#D9AB9E`) and neutral slate keys.
-- **T + swoosh icon**: white stylised T with a sweeping SpaceX-like swoosh on a flat `#0F1A30` background for the
-  adaptive launcher icon (with monochrome layer), quick tile, strip and voice bar.
+- **T + swoosh icon**: white slanted T monogram with a long tapered crescent swoosh (SpaceX-inspired) on a flat
+  `#0F1A30` background; bounding box 52 × 47.4 in the 108 viewport, exactly centred on (54,54); adaptive
+  launcher icon with monochrome layer, quick tile, strip and voice bar. Design chosen via Jev decision model.
 - App name, setup strings, diagnostics, notifications, signature default, exported words
   metadata and docs rebranded to **Tdy**.
 
